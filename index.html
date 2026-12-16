@@ -79,9 +79,16 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .msg-u-txt{font-size:15px;line-height:1.58;white-space:pre-wrap;word-break:break-word;user-select:text}
 
 .msg-a{width:100%;background:var(--card);border:1px solid var(--sand-deep);border-radius:18px;padding:13px 14px;box-shadow:0 1px 6px rgba(20,20,19,.03);display:flex;flex-direction:column;gap:10px}
+.think-box{border-radius:12px;border:1px solid var(--sand-deep);background:#F6F4EC;color:var(--muted);font-size:12.5px}
+.think-box[hidden]{display:none}
+.think-box summary{padding:7px 11px;cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.think-box summary::-webkit-details-marker{display:none}
+.think-body{max-height:180px;overflow-y:auto;padding:0 11px 10px;white-space:pre-wrap;word-break:break-word;line-height:1.55;border-top:1px solid rgba(20,20,19,.06);padding-top:7px}
 .msg-a-body{font-size:15.5px;line-height:1.72;color:var(--text);white-space:pre-wrap;word-break:break-word;user-select:text;min-height:24px}
 .msg-a-body.thinking{color:var(--muted);font-style:italic}
 .msg-a-body.err{color:var(--err-fg)}
+.msg-meta{font-size:11px;color:var(--hint);margin-top:-2px}
+.msg-meta[hidden]{display:none}
 .msg-audit{padding:7px 10px;border-radius:10px;font-size:12px;line-height:1.45;background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-fg)}
 .msg-audit.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err-fg)}
 .msg-acts{display:flex;align-items:center;gap:8px;padding-top:4px;border-top:1px solid var(--sand);flex-wrap:wrap}
@@ -111,10 +118,14 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .chat-in{width:100%;border:0;background:transparent;padding:0;font-family:inherit;font-size:15.5px;line-height:1.5;color:var(--text);resize:none;min-height:24px;max-height:120px}
 .chat-in:focus{outline:none}
 .chat-in::placeholder{color:var(--hint)}
-.comp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.comp-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.tool-btn{height:32px;padding:0 9px;border-radius:999px;border:1px solid var(--sand-deep);background:var(--bg);color:var(--text);font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.comp-bar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.comp-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tool-btn{width:34px;height:32px;padding:0;border-radius:999px;border:1px solid var(--sand-deep);background:var(--bg);color:var(--text);font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
 .tool-btn:active{background:var(--sand)}
+.effort-btn{height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--sand-deep);background:var(--bg);color:var(--muted);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.effort-btn.on{background:var(--accent-soft);border-color:var(--accent-bd);color:var(--accent)}
+.effort-btn:active{opacity:.85}
+.effort-btn:disabled{opacity:.55;cursor:not-allowed}
 .chat-go{height:34px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:#FAF9F5;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
 .chat-go:active:not(:disabled){background:var(--accent-press)}
 .chat-go:disabled{background:#C8C4B8;cursor:not-allowed}
@@ -225,7 +236,7 @@ textarea.main-ta::placeholder{color:var(--hint)}
     <div class="chat-scroll" id="chatScroll">
       <div class="chat-empty" id="chatEmpty">
         <h2>外科 AI 助手 · DeepSeek V4.1 Flash</h2>
-        <p>可发文字、拍检验单/病历照片或传文档；直接发内容默认按外科规范整理，也可随时提具体要求多轮修改。</p>
+        <p>默认已开启高强度深度思考。可多轮对话、自由提要求、拍检验单/病历照片或传文档，回复后一键发到写字板。</p>
         <div class="ex-chips">
           <button type="button" class="ex-chip">按外科规范整理成病历</button>
           <button type="button" class="ex-chip">只提取检验异常值，按时间先后排序</button>
@@ -256,9 +267,16 @@ textarea.main-ta::placeholder{color:var(--hint)}
         <input type="file" id="docIn" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv,.json,.log" multiple hidden>
         <div class="comp-bar">
           <div class="comp-tools">
-            <button type="button" id="camBtn" class="tool-btn">📷 拍照</button>
-            <button type="button" id="imgBtn" class="tool-btn">🖼️ 相册</button>
-            <button type="button" id="docBtn" class="tool-btn">📎 文档</button>
+            <button type="button" id="camBtn" class="tool-btn" aria-label="拍照" title="拍照">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <button type="button" id="imgBtn" class="tool-btn" aria-label="相册" title="相册选图">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </button>
+            <button type="button" id="docBtn" class="tool-btn" aria-label="文档" title="上传文档">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <button type="button" id="effortBtn" class="effort-btn on" title="点击切换深度思考强度">深度思考 · 高</button>
           </div>
           <button type="button" id="chatSendBtn" class="chat-go">发送</button>
         </div>
@@ -347,13 +365,17 @@ textarea.main-ta::placeholder{color:var(--hint)}
       <div class="fld">
         <label>模型与接口</label>
         <select id="apiModelSel">
-          <option value="deepseek-flash">deepseek-flash（V4.1-Flash-1214 · 快速，推荐，支持图片与文档）</option>
-          <option value="deepseek-flash:think">deepseek-flash（V4.1-Flash-1214 · 深度思考，支持图片与文档）</option>
+          <option value="deepseek-flash">deepseek-flash（V4.1-Flash-1214 · 推荐，支持图片与文档）</option>
           <option value="deepseek-v4-pro">deepseek-v4-pro（V4-Pro-0813 · 仅纯文本）</option>
-          <option value="deepseek-v4-pro:think">deepseek-v4-pro（V4-Pro-0813 · 仅纯文本深度思考）</option>
           <option value="__custom__">自定义模型名称…</option>
         </select>
         <input type="text" id="apiModelCustom" placeholder="自定义模型名" style="margin-top:6px" hidden>
+        <select id="apiEffortSel" style="margin-top:6px">
+          <option value="high">高强度深度思考（推荐 · reasoning_effort=high）</option>
+          <option value="max">极高强度深度思考（最深入 · reasoning_effort=max）</option>
+          <option value="low">轻度思考（较快 · reasoning_effort=low）</option>
+          <option value="off">关闭思考（即时直出）</option>
+        </select>
         <input type="url" id="apiUrl" style="margin-top:6px" value="https://api.deepseek.com/chat/completions">
       </div>
 
@@ -482,46 +504,49 @@ function diffMultiset(aMap,bMap){
   return{added,missing};
 }
 function auditClinical(raw,out){
+  const stripList=t=>String(t||'').replace(/^\s*\d+[.、)）]\s*/gm,'');
   const sideRe=/双侧|左|右/g;
   const numRe=/\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?/g;
   const rawSides=new Set([...String(raw||'').matchAll(sideRe)].map(m=>m[0]));
   const outSides=new Set([...String(out||'').matchAll(sideRe)].map(m=>m[0]));
   const sideAdded=[...outSides].filter(x=>!rawSides.has(x));
   const sideMissing=[...rawSides].filter(x=>!outSides.has(x));
-  const numDiff=diffMultiset(extractCounts(raw,numRe),extractCounts(out,numRe));
+  const numDiff=diffMultiset(extractCounts(stripList(raw),numRe),extractCounts(stripList(out),numRe));
   return{sideAdded,sideMissing,numAdded:numDiff.added,numMissing:numDiff.missing};
 }
 
 const DEFAULT_MM_PROMPT='请识别图片或文档中的临床资料，按外科病历规范整理成可直接录入电子病历的纯文本。';
 
-const DEFAULT_SURGERY_PROMPT=`你是中国三甲医院资深外科主治医师，同时是支持多轮交互的临床 AI 助手。请按以下优先级工作：
-1. 若用户给出了明确要求（例如提取指定异常值、改写语气、扩写/精简、中英互译、回答临床问题、按某条意见继续修改上一轮文书等），请严格遵循用户的具体要求回复，并承接多轮上下文。
-2. 若用户仅发来口述草稿、拍照病历/检验单/检查报告或临床文档而未附带额外指令，请自动识别文书类型（主诉 ≤20 字、现病史含检查严格按时间先后顺序排列、既往史/过敏史不擅写“否认”、查房/病程记录、出院摘要或混合分块；已是规范成稿则沿用原结构轻度润色）整理为规范中文外科病历。
-3. 绝对铁律：100% 忠实保留原文、图片及文档中的左/右/双侧侧别、日期时间、剂量及全部检验数值与单位；图片/文字模糊无法辨认处明确标注“[字迹模糊]”，严禁脑补或编造未提及的阴性症状或体征；未提及内容直接省略，不要主动输出“缺项提醒”或补充建议（除非用户主动要求列出缺项）。`;
+const DEFAULT_SURGERY_PROMPT=`你是中国三甲医院资深外科主治医师，同时是支持深度思考与多轮自然对话的临床 AI 助手。请遵循以下原则：
+1. 自然智能对话优先：充分理解多轮上下文与用户意图；当用户在提问、探讨鉴别诊断或手术方案、解读检验/影像结果、提出修改意见或进行一般交流时，请正常、有逻辑、有深度地直接回答或按要求修改，不要生硬套用病历模板。
+2. 外科病历整理规范：当用户直接发来口述病情、拍照病历/检验单或文档并希望整理成病历（或未指定其他要求仅发来病历素材）时，自动识别文书类型（主诉 ≤20 字、现病史含检查严格按时间先后排序、既往史/过敏史不擅写“否认”、查房/病程记录、出院摘要或混合板块），直接输出规范中文外科病历正文，不主动附加“缺项提醒”或补充建议（除非用户明确要求检查缺项）。
+3. 临床事实铁律：100% 忠实保留原文、图片及文档中的左/右/双侧侧别、日期时间、剂量及全部检验数值与单位；图片看不清处明确标注“[字迹模糊]”，严禁编造未提及的阴性症状或体征。`;
 
-const SYSTEM_FORMAT_GUARD=`
-输出格式要求：
-1. 直接输出干净、可直接录入电子病历的中文纯文本（或用户要求的内容），不要使用 Markdown 标题(#)、加粗(**)、代码块(\`\`\`)或任何表情符号。
-2. 符号优先使用标准医学字符（± μ ℃ ≤ ≥ × – °），不使用制表符。
-3. 未经用户要求，不附加寒暄、总结或“缺项提醒”。`.trim();
+const SYSTEM_FORMAT_GUARD='排版习惯：尽量输出清晰干净的纯文本，减少 Markdown 标题(#)、加粗(**)与表情符号，医学符号优先用 ± μ ℃ ≤ ≥ × – °，便于一键发送到电脑写字板。';
 
-const PRESET_MODELS=['deepseek-flash','deepseek-flash:think','deepseek-v4-pro','deepseek-v4-pro:think'];
+const PRESET_MODELS=['deepseek-flash','deepseek-v4-pro'];
+const EFFORT_LEVELS=['high','max','low','off'];
 function resolveApiRequest(cfg,hasMultimodal=false){
   const url=(cfg&&cfg.baseUrl?String(cfg.baseUrl):'').trim();
-  const rawModel=(cfg&&cfg.model?String(cfg.model):'').trim()||'deepseek-flash';
+  let rawModel=(cfg&&cfg.model?String(cfg.model):'').trim().replace(/:think$/,'')||'deepseek-flash';
+  const rawEffort=(cfg&&cfg.effort?String(cfg.effort):'').trim();
+  const effort=EFFORT_LEVELS.includes(rawEffort)?rawEffort:'high';
   const isOfficial=/^https:\/\/api\.deepseek\.com(\/|$)/i.test(url);
   let effectiveModel=rawModel;
   let switched=false;
-  if(hasMultimodal&&isOfficial&&(rawModel==='deepseek-v4-pro'||rawModel==='deepseek-v4-pro:think')){
-    effectiveModel=rawModel.endsWith(':think')?'deepseek-flash:think':'deepseek-flash';
+  if(hasMultimodal&&isOfficial&&rawModel==='deepseek-v4-pro'){
+    effectiveModel='deepseek-flash';
     switched=true;
   }
-  const req={model:effectiveModel,stream:true,temperature:0.2};
-  if(effectiveModel==='deepseek-flash'||effectiveModel==='deepseek-v4-pro'){
-    if(isOfficial)req.thinking={type:'disabled'};
-  }else if(effectiveModel==='deepseek-flash:think'||effectiveModel==='deepseek-v4-pro:think'){
-    req.model=effectiveModel.replace(/:think$/,'');
-    if(isOfficial)req.thinking={type:'enabled'};
+  const req={model:effectiveModel,stream:true};
+  if(isOfficial&&(effectiveModel==='deepseek-flash'||effectiveModel==='deepseek-v4-pro')){
+    if(effort==='off'){
+      req.thinking={type:'disabled'};
+      req.temperature=0.7;
+    }else{
+      req.thinking={type:'enabled'};
+      req.reasoning_effort=effort;
+    }
   }
   if(switched)Object.defineProperty(req,'autoSwitchedToFlash',{value:true,enumerable:false});
   return req;
@@ -587,7 +612,7 @@ if(isBrowser){
   const chatScroll=el('chatScroll'),chatEmpty=el('chatEmpty'),chatList=el('chatList');
   const phiBanner=el('phiBanner'),phiMsg=el('phiMsg');
   const attWrap=el('attWrap'),attStrip=el('attStrip');
-  const chatInput=el('chatInput'),chatSendBtn=el('chatSendBtn');
+  const chatInput=el('chatInput'),chatSendBtn=el('chatSendBtn'),effortBtn=el('effortBtn');
   const camIn=el('camIn'),imgIn=el('imgIn'),docIn=el('docIn');
   const outEl=el('out'),cntEl=el('cnt'),barEl=el('bar');
   const copyBtn=el('copyBtn'),clearBtn=el('clearBtn'),symBar=el('symBar'),symToggle=el('symToggle');
@@ -596,16 +621,20 @@ if(isBrowser){
   const toast=el('toast'),toastTxt=el('toastTxt');
   const sp0=el('sp0'),sp1=el('sp1'),bleSheetBtn=el('bleSheetBtn');
 
-  const KEY_API='medkey_cli_api_v1',KEY_PROMPT='medkey_cli_prompt_v5',KEY_HIST='medkey_cli_hist_v2';
-  let apiCfg={baseUrl:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',apiKey:''};
+  const KEY_API='medkey_cli_api_v1',KEY_PROMPT='medkey_cli_prompt_v6',KEY_HIST='medkey_cli_hist_v2';
+  let apiCfg={baseUrl:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',effort:'high',apiKey:''};
   try{
     const s=JSON.parse(localStorage.getItem(KEY_API)||'null');
     if(s&&typeof s==='object'){
       apiCfg={...apiCfg,...s};
-      if(/^https:\/\/api\.deepseek\.com(\/|$)/i.test((apiCfg.baseUrl||'').trim())){
-        if(apiCfg.model==='deepseek-chat'){apiCfg.model='deepseek-flash';localStorage.setItem(KEY_API,JSON.stringify(apiCfg));}
-        else if(apiCfg.model==='deepseek-reasoner'){apiCfg.model='deepseek-flash:think';localStorage.setItem(KEY_API,JSON.stringify(apiCfg));}
+      let changed=false;
+      if(apiCfg.model==='deepseek-flash:think'){apiCfg.model='deepseek-flash';if(!s.effort)apiCfg.effort='high';changed=true;}
+      else if(apiCfg.model==='deepseek-v4-pro:think'){apiCfg.model='deepseek-v4-pro';if(!s.effort)apiCfg.effort='high';changed=true;}
+      else if(/^https:\/\/api\.deepseek\.com(\/|$)/i.test((apiCfg.baseUrl||'').trim())){
+        if(apiCfg.model==='deepseek-chat'||apiCfg.model==='deepseek-reasoner'){apiCfg.model='deepseek-flash';apiCfg.effort='high';changed=true;}
       }
+      if(!EFFORT_LEVELS.includes(apiCfg.effort)){apiCfg.effort='high';changed=true;}
+      if(changed)localStorage.setItem(KEY_API,JSON.stringify(apiCfg));
     }
   }catch{}
   let surgeryPrompt=DEFAULT_SURGERY_PROMPT;
@@ -704,6 +733,9 @@ if(isBrowser){
     return{isErr,text:'⚠ 核对提醒：'+msgs.join(' · ')};
   }
 
+  const EFFORT_SHORT={high:'深度思考 · 高',max:'深度思考 · 极高',low:'深度思考 · 低',off:'思考已关'};
+  const EFFORT_NAME={high:'高',max:'极高',low:'低',off:'关'};
+
   function renderChat(){
     chatEmpty.hidden=chatMessages.length>0;
     chatList.innerHTML='';
@@ -733,11 +765,41 @@ if(isBrowser){
       }else{
         const card=document.createElement('div');
         card.className='msg-a';
+
+        const thinkEl=document.createElement('details');
+        thinkEl.className='think-box';
+        const hasThink=!!(msg.reasoning&&msg.reasoning.trim());
+        thinkEl.hidden=!hasThink;
+        thinkEl.open=hasThink&&!msg.done&&!msg.text;
+        const thinkSum=document.createElement('summary');
+        const thinkBody=document.createElement('div');
+        thinkBody.className='think-body';
+        thinkBody.textContent=msg.reasoning||'';
+        if(hasThink){
+          if(!msg.done&&!msg.text)thinkSum.textContent='深度思考中'+(msg.thinkSec?'（'+msg.thinkSec+'s）':'')+'…';
+          else thinkSum.textContent='已深度思考'+(msg.thinkSec?' '+msg.thinkSec+'s':'')+' · 点击查看过程';
+        }
+        thinkEl.append(thinkSum,thinkBody);
+        card.appendChild(thinkEl);
+        msg._thinkEl=thinkEl;msg._thinkSumEl=thinkSum;msg._thinkBodyEl=thinkBody;
+
         const body=document.createElement('div');
         body.className='msg-a-body'+(msg.isError?' err':(msg.thinking&&!msg.text?' thinking':''));
-        body.textContent=msg.text||(msg.thinking?'模型深度思考中，请稍候…':'');
+        body.textContent=msg.text||(msg.thinking?'正在整理思考结果…':'');
         card.appendChild(body);
         msg._bodyEl=body;
+
+        const meta=document.createElement('div');
+        meta.className='msg-meta';
+        if(msg.done&&msg.modelUsed&&!msg.isError){
+          const ef=EFFORT_NAME[msg.effortUsed]||'高';
+          meta.textContent=msg.modelUsed+(msg.effortUsed==='off'?' · 直出':' · 深度思考('+ef+')');
+          meta.hidden=false;
+        }else{
+          meta.hidden=true;
+        }
+        card.appendChild(meta);
+        msg._metaEl=meta;
 
         const auditBox=document.createElement('div');
         auditBox.className='msg-audit';
@@ -792,6 +854,10 @@ if(isBrowser){
     chatPane.hidden=isDirect;
     directPane.hidden=!isDirect;
     newChatBtn.hidden=isDirect||chatMessages.length===0;
+
+    effortBtn.textContent=EFFORT_SHORT[apiCfg.effort]||'深度思考 · 高';
+    effortBtn.className='effort-btn'+(apiCfg.effort==='off'?'':' on');
+    effortBtn.disabled=aiRunning||uploadingFiles;
 
     // 聊天按钮态
     if(uploadingFiles){
@@ -1132,7 +1198,7 @@ if(isBrowser){
             apiContent:(tagStr.length?tagStr.join(' ')+'\n':'')+(m.text||DEFAULT_MM_PROMPT)
           };
         }
-        return{role:'assistant',text:m.text,done:true,apiContent:m.text};
+        return{role:'assistant',text:m.text,reasoning:m.reasoning||'',thinkSec:m.thinkSec||'',modelUsed:m.modelUsed||'',effortUsed:m.effortUsed||'',done:true,apiContent:m.text};
       });
     if(!saved.length)return;
     const firstUser=saved.find(x=>x.role==='user');
@@ -1216,16 +1282,19 @@ if(isBrowser){
       apiContent
     };
     const auditSrc=[userText,...localTexts.map(x=>x.text)].filter(Boolean).join('\n');
+    const reqCfg=resolveApiRequest(apiCfg,hasMultimodal);
     const asstMsgObj={
       role:'assistant',
       text:'',
+      reasoning:'',
+      thinkSec:'',
+      modelUsed:reqCfg.model,
+      effortUsed:apiCfg.effort,
       thinking:false,
       auditText:auditSrc,
       done:false,
       isError:false
     };
-
-    const reqCfg=resolveApiRequest(apiCfg,hasMultimodal);
     if(reqCfg.autoSwitchedToFlash){
       showToast('V4-Pro 不支持图片或文档，本轮已自动切换为 DeepSeek V4.1 Flash。','warn');
     }else{
@@ -1249,7 +1318,7 @@ if(isBrowser){
       messages:[{role:'system',content:surgeryPrompt+'\n\n'+SYSTEM_FORMAT_GUARD},...historyForApi]
     });
 
-    let acc='';
+    let acc='',thinkAcc='',thinkStart=0;
     try{
       const resp=await fetch(apiCfg.baseUrl.trim(),{
         method:'POST',
@@ -1275,15 +1344,32 @@ if(isBrowser){
           if(payload==='[DONE]')continue;
           try{
             const j=JSON.parse(payload),deltaObj=j.choices?.[0]?.delta;
-            if(!acc&&deltaObj?.reasoning_content){
+            if(j.model)asstMsgObj.modelUsed=j.model;
+            const rDelta=deltaObj?.reasoning_content||'';
+            if(rDelta){
+              if(!thinkStart)thinkStart=Date.now();
+              thinkAcc+=rDelta;
               asstMsgObj.thinking=true;
-              if(asstMsgObj._bodyEl){
-                asstMsgObj._bodyEl.className='msg-a-body thinking';
-                asstMsgObj._bodyEl.textContent='模型深度思考中，请稍候…';
+              asstMsgObj.reasoning=thinkAcc;
+              const sec=((Date.now()-thinkStart)/1000).toFixed(1);
+              asstMsgObj.thinkSec=sec;
+              if(asstMsgObj._thinkEl){
+                asstMsgObj._thinkEl.hidden=false;
+                if(!acc)asstMsgObj._thinkEl.open=true;
+                asstMsgObj._thinkSumEl.textContent='深度思考中（'+sec+'s）…';
+                asstMsgObj._thinkBodyEl.textContent=thinkAcc;
+                asstMsgObj._thinkBodyEl.scrollTop=asstMsgObj._thinkBodyEl.scrollHeight;
               }
+              scrollChatBottom();
             }
             const delta=deltaObj?.content||'';
             if(delta){
+              if(thinkStart&&!acc&&asstMsgObj._thinkEl){
+                const sec=Math.max(0.1,(Date.now()-thinkStart)/1000).toFixed(1);
+                asstMsgObj.thinkSec=sec;
+                asstMsgObj._thinkEl.open=false;
+                asstMsgObj._thinkSumEl.textContent='已深度思考 '+sec+'s · 点击查看过程';
+              }
               acc+=delta;
               const cleaned=cleanAiOutput(acc);
               asstMsgObj.text=cleaned;
@@ -1296,6 +1382,7 @@ if(isBrowser){
           }catch{}
         }
       }
+      if(thinkStart&&!asstMsgObj.thinkSec)asstMsgObj.thinkSec=Math.max(0.1,(Date.now()-thinkStart)/1000).toFixed(1);
       const finalText=cleanAiOutput(acc);
       asstMsgObj.text=finalText;
       asstMsgObj.apiContent=finalText;
@@ -1328,6 +1415,21 @@ if(isBrowser){
       renderChat();updateUI();
     }
   }
+
+  effortBtn.onclick=()=>{
+    if(aiRunning||uploadingFiles)return;
+    const idx=EFFORT_LEVELS.indexOf(apiCfg.effort);
+    apiCfg.effort=EFFORT_LEVELS[(idx+1)%EFFORT_LEVELS.length];
+    try{localStorage.setItem(KEY_API,JSON.stringify(apiCfg));}catch{}
+    updateUI();
+    const tips={
+      high:'已切换为高强度思考（reasoning_effort: high）',
+      max:'已切换为极高强度思考（reasoning_effort: max）',
+      low:'已切换为轻度思考（reasoning_effort: low）',
+      off:'已关闭深度思考，改为即时直出'
+    };
+    showToast(tips[apiCfg.effort],'ok');
+  };
 
   chatSendBtn.onclick=sendChat;
   el('phiRedactBtn').onclick=()=>{
@@ -1404,6 +1506,10 @@ if(isBrowser){
         chatMessages=(item.messages||[]).map(x=>({
           role:x.role,
           text:x.text,
+          reasoning:x.reasoning||'',
+          thinkSec:x.thinkSec||'',
+          modelUsed:x.modelUsed||'',
+          effortUsed:x.effortUsed||'',
           docs:x.docs||[],
           images:[],
           apiContent:x.apiContent||x.text,
@@ -1427,6 +1533,7 @@ if(isBrowser){
     const sel=el('apiModelSel'),cus=el('apiModelCustom');
     if(PRESET_MODELS.includes(apiCfg.model)){sel.value=apiCfg.model;cus.hidden=true;}
     else{sel.value='__custom__';cus.hidden=false;cus.value=apiCfg.model;}
+    el('apiEffortSel').value=EFFORT_LEVELS.includes(apiCfg.effort)?apiCfg.effort:'high';
   }
   function openCfg(){
     el('apiUrl').value=apiCfg.baseUrl;
@@ -1453,10 +1560,12 @@ if(isBrowser){
   el('saveCfgBtn').onclick=()=>{
     apiCfg.baseUrl=el('apiUrl').value.trim()||'https://api.deepseek.com/chat/completions';
     apiCfg.model=el('apiModelSel').value==='__custom__'?(el('apiModelCustom').value.trim()||'deepseek-flash'):el('apiModelSel').value;
+    apiCfg.effort=EFFORT_LEVELS.includes(el('apiEffortSel').value)?el('apiEffortSel').value:'high';
     apiCfg.apiKey=el('apiKey').value.trim();
     try{localStorage.setItem(KEY_API,JSON.stringify(apiCfg));}catch{}
     if(el('editPrompt').value.trim()){surgeryPrompt=el('editPrompt').value.trim();savePrompt();}
     el('cfgSheet').hidden=true;
+    updateUI();
     showToast('设置已保存（仅存本机浏览器）。','ok');
   };
 
