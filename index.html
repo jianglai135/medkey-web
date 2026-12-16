@@ -68,7 +68,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .txt-btn:active{background:var(--sand);color:var(--text)}
 .txt-btn[hidden]{display:none}
 
-/* 隐私脱敏提醒 / 临床核对 / 缺项折叠 */
+/* 隐私脱敏提醒 / 临床核对 */
 .banner{margin:0 14px 8px;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.45;border:1px solid var(--sand-deep);background:var(--sand);color:var(--muted)}
 .banner[hidden]{display:none}
 .banner.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
@@ -76,22 +76,6 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .banner.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err-fg)}
 .banner-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .mini-btn{border:1px solid currentColor;background:rgba(255,255,255,.75);color:inherit;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
-
-.gaps{margin:0 14px 8px;border-radius:12px;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg);font-size:12.5px}
-.gaps[hidden]{display:none}
-.gaps summary{padding:8px 11px;cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between}
-.gaps summary::-webkit-details-marker{display:none}
-.gaps-body{padding:0 11px 10px}
-.gaps-list{margin:2px 0 8px;padding-left:16px}
-.gaps-list li{margin:2px 0}
-.qchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-.qchips::-webkit-scrollbar{display:none}
-.qchip{flex:0 0 auto;border:1px solid var(--warn-bd);background:rgba(255,255,255,.8);color:var(--warn-fg);border-radius:999px;padding:4px 10px;font-size:12px;font-family:inherit;cursor:pointer}
-.follow{display:flex;gap:6px}
-.follow input{flex:1 1 auto;min-width:0;border:1px solid var(--warn-bd);border-radius:10px;padding:7px 10px;font-size:14px;font-family:inherit;background:#fff;color:var(--text)}
-.follow input:focus{outline:none;border-color:var(--accent)}
-.follow button{border:0;border-radius:10px;background:var(--accent);color:#fff;padding:0 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
-.follow button:disabled{opacity:.55}
 
 /* 主输入框 */
 .editor-wrap{flex:1 1 auto;display:flex;flex-direction:column;padding:0 14px}
@@ -157,9 +141,6 @@ textarea.main-ta[hidden]{display:none}
 .sp-card.on{border-color:var(--accent);background:var(--accent-soft)}
 .sp-card strong{display:block;font-size:14px;color:var(--text)}
 .sp-card span{font-size:12px;color:var(--muted)}
-.phrase-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--sand-deep);cursor:pointer}
-.phrase-item:active{background:var(--sand)}
-.phrase-txt{font-size:14px;color:var(--text);line-height:1.45;flex:1 1 auto}
 .hist-item{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--sand-deep);cursor:pointer}
 .hist-item:active{background:var(--sand)}
 .hist-meta{font-size:11.5px;color:var(--muted);margin-bottom:3px}
@@ -215,24 +196,6 @@ textarea.main-ta[hidden]{display:none}
 
     <div class="banner" id="auditBar" hidden></div>
 
-    <details class="gaps" id="gapBox" hidden>
-      <summary><span id="gapSummary">待补充项</span><span style="font-weight:400">展开补问</span></summary>
-      <div class="gaps-body">
-        <ul class="gaps-list" id="gapList"></ul>
-        <div class="qchips" id="quickChips">
-          <button type="button" class="qchip">+ 一般情况可</button>
-          <button type="button" class="qchip">+ 无发热寒战</button>
-          <button type="button" class="qchip">+ 无明显诱因</button>
-          <button type="button" class="qchip">+ 否认药物过敏史</button>
-          <button type="button" class="qchip">+ 否认手术外伤史</button>
-        </div>
-        <div class="follow">
-          <input type="text" id="followIn" placeholder="补充一句（自动按规范融合进成稿）">
-          <button type="button" id="followBtn">融合</button>
-        </div>
-      </div>
-    </details>
-
     <div class="editor-wrap">
       <textarea id="raw" class="main-ta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="输入或语音口述大白话病情…&#10;例如：左小腿被车撞了3小时，肿得厉害不敢动，2小时前外院拍片说胫骨骨折，打了个石膏过来想住院手术。以前高血压吃氨氯地平，青霉素过敏。"></textarea>
       <textarea id="out" class="main-ta" hidden autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="整理后的规范病历文书（可直接点击修改，或粘贴任意要发给电脑的文本）。"></textarea>
@@ -256,7 +219,6 @@ textarea.main-ta[hidden]{display:none}
     <div class="stage-foot">
       <div class="foot-left">
         <button type="button" id="symToggle" class="chip-btn">± 符号</button>
-        <button type="button" id="phraseOpen" class="chip-btn">常用短语</button>
       </div>
       <span class="count" id="cnt">0 字</span>
       <div class="meter"><div id="bar" class="meter-fill"></div></div>
@@ -315,8 +277,10 @@ textarea.main-ta[hidden]{display:none}
       <div class="fld">
         <label>模型与接口</label>
         <select id="apiModelSel">
-          <option value="deepseek-chat">deepseek-chat（推荐，响应快）</option>
-          <option value="deepseek-reasoner">deepseek-reasoner（深度推理）</option>
+          <option value="deepseek-flash">deepseek-flash（V4.1-Flash-1214 · 快速，推荐）</option>
+          <option value="deepseek-flash:think">deepseek-flash（V4.1-Flash-1214 · 深度思考）</option>
+          <option value="deepseek-v4-pro">deepseek-v4-pro（V4-Pro-0813 · 快速）</option>
+          <option value="deepseek-v4-pro:think">deepseek-v4-pro（V4-Pro-0813 · 深度思考）</option>
           <option value="__custom__">自定义模型名称…</option>
         </select>
         <input type="text" id="apiModelCustom" placeholder="自定义模型名" style="margin-top:6px" hidden>
@@ -334,22 +298,6 @@ textarea.main-ta[hidden]{display:none}
       </div>
       <p class="note">隐私红线：请勿将真实姓名、身份证号、手机号、住院号发送至云端 API。</p>
     </div>
-  </div>
-</div>
-
-<!-- 常用短语抽屉 -->
-<div class="sheet-bg" id="phraseSheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true">
-    <div class="handle"></div>
-    <div class="sheet-hd">
-      <span class="sheet-title">外科常用短语</span>
-      <div style="display:flex;gap:4px">
-        <button type="button" id="addPhraseBtn" class="txt-btn" style="color:var(--accent);font-weight:600">+ 存当前</button>
-        <button type="button" id="mgPhraseBtn" class="txt-btn">管理</button>
-        <button type="button" id="phraseClose" class="txt-btn">关闭</button>
-      </div>
-    </div>
-    <div class="sheet-body" id="phraseBody"></div>
   </div>
 </div>
 
@@ -434,27 +382,13 @@ function cleanPlainText(text){
     .trim();
 }
 
-function splitClinicalOutput(rawOut){
-  const s=String(rawOut||'').replace(/\r\n?/g,'\n');
-  const mBody=s.match(/={2,}\s*正文\s*={2,}\s*\n?/);
-  const mGap=s.match(/={2,}\s*缺项提醒\s*={2,}\s*\n?/);
-  let body='',gapRaw='';
-  if(mBody&&mGap&&mGap.index>mBody.index){
-    body=s.slice(mBody.index+mBody[0].length,mGap.index);
-    gapRaw=s.slice(mGap.index+mGap[0].length);
-  }else if(mBody){
-    body=s.slice(mBody.index+mBody[0].length);
-  }else if(mGap){
-    body=s.slice(0,mGap.index);
-    gapRaw=s.slice(mGap.index+mGap[0].length);
-  }else{
-    body=s;
-  }
-  const gaps=gapRaw
-    .split('\n')
-    .map(l=>l.replace(/^[-*•\d.、\s]+/,'').trim())
-    .filter(l=>l&&l!=='无'&&l!=='无明显缺项');
-  return{body:cleanPlainText(body),gaps};
+function cleanAiOutput(rawOut){
+  let s=String(rawOut||'').replace(/\r\n?/g,'\n');
+  s=s.replace(/^```[^\n]*\n?/gm,'').replace(/\n?```$/gm,'');
+  s=s.replace(/={2,}\s*正文\s*={2,}\s*\n?/,'');
+  const mGap=s.search(/={2,}\s*缺项提醒\s*={2,}/);
+  if(mGap>=0)s=s.slice(0,mGap);
+  return cleanPlainText(s);
 }
 
 function extractCounts(text,re){
@@ -496,25 +430,28 @@ const DEFAULT_SURGERY_PROMPT=`你是中国三甲医院资深外科主治医师�
    - 若是病程记录/查房/术前小结：按“主观症状与一般情况 → 专科查体（切口敷料、红肿渗出、引流管及引流量 mL、末梢血运感觉活动） → 复查数值对比 → 下一步计划”整理。
    - 若是出院摘要/会诊摘要：按“入院病情 → 关键检查 → 手术日期/麻醉/术式或保守方案 → 恢复与出院状态 → 出院带药与随访”整理。
    - 若混合多种信息：按自然临床板块（如主诉、现病史、既往史等）分块输出；若输入本身已较规范，则保持原格式与结构，仅做临床术语规范化、时间顺序梳理及标点润色，不过度删改。
-2. 绝对铁律：严格忠于原文事实，100% 保留左/右/双侧侧别及所有时间、剂量、检验数字与单位；严禁编造或脑补原文未提及的阴性症状、体征或检查结果，未提及的必要临床要素全部放入“缺项提醒”中。`;
-
-const DEFAULT_PHRASES=[
-  '一般情况可，精神饮食可，二便正常。',
-  '切口敷料干燥，无明显红肿渗液，末梢血运感觉良好。',
-  '左膝疼痛3个月，右侧无痛。',
-  '体温 37.2℃，血压 120/80 mmHg。',
-  '核对符号：± μ ℃ ≤ ≥'
-];
+2. 绝对铁律：严格忠于原文事实，100% 保留左/右/双侧侧别及所有时间、剂量、检验数字与单位；严禁编造或脑补原文未提及的阴性症状、体征或检查结果，原文未提及的内容直接省略，不要输出任何“缺项提醒”“待补充”或补充建议。`;
 
 const SYSTEM_FORMAT_GUARD=`
 输出硬性格式协议（必须严格遵守）：
-1. 只能输出以下两段纯文本，不要使用 Markdown 标题(#)、加粗(**)、代码块(\`\`\`)或任何表情符号：
-===正文===
-<规范化临床纯文本正文，可直接录入医院电子病历>
-===缺项提醒===
-- <需要医师补充询问或核实的项目；若要素已完整写“无明显缺项”>
+1. 直接输出整理后的中文临床病历纯文本正文，可直接录入医院电子病历；不要输出任何前言、说明、总结、标题包裹（如“===正文===”）、“缺项提醒”、待补充建议或追问，也不要使用 Markdown 标题(#)、加粗(**)、代码块(\`\`\`)或任何表情符号。
 2. 符号优先使用标准医学字符（± μ ℃ ≤ ≥ × – °），不要使用制表符或生僻表情符号。
-3. 严禁虚构或替用户脑补任何原文未提及的症状、阴性体征、时间点、药物剂量或化验数值；必须100%忠实保留原文中的左/右/双侧及所有数字与单位。`.trim();
+3. 严禁虚构或替用户脑补任何原文未提及的症状、阴性体征、时间点、药物剂量或化验数值；必须100%忠实保留原文中的左/右/双侧及所有数字与单位，原文未提及的内容直接省略。`.trim();
+
+const PRESET_MODELS=['deepseek-flash','deepseek-flash:think','deepseek-v4-pro','deepseek-v4-pro:think'];
+function resolveApiRequest(cfg){
+  const url=(cfg&&cfg.baseUrl?String(cfg.baseUrl):'').trim();
+  const rawModel=(cfg&&cfg.model?String(cfg.model):'').trim()||'deepseek-flash';
+  const isOfficial=/^https:\/\/api\.deepseek\.com(\/|$)/i.test(url);
+  const req={model:rawModel,stream:true,temperature:0.2};
+  if(rawModel==='deepseek-flash'||rawModel==='deepseek-v4-pro'){
+    if(isOfficial)req.thinking={type:'disabled'};
+  }else if(rawModel==='deepseek-flash:think'||rawModel==='deepseek-v4-pro:think'){
+    req.model=rawModel.replace(/:think$/,'');
+    if(isOfficial)req.thinking={type:'enabled'};
+  }
+  return req;
+}
 
 const isBrowser=typeof window!=='undefined'&&typeof document!=='undefined'&&typeof document.querySelectorAll==='function';
 
@@ -525,7 +462,6 @@ if(isBrowser){
   const viewSeg=el('viewSeg'),segRaw=el('segRaw'),segOut=el('segOut'),directTag=el('directTag');
   const copyBtn=el('copyBtn'),clearBtn=el('clearBtn'),symBar=el('symBar'),symToggle=el('symToggle');
   const phiBanner=el('phiBanner'),phiMsg=el('phiMsg'),auditBar=el('auditBar');
-  const gapBox=el('gapBox'),gapSummary=el('gapSummary'),gapList=el('gapList'),followIn=el('followIn'),followBtn=el('followBtn');
   const toast=el('toast'),toastTxt=el('toastTxt');
   const dockRaw=el('dockRaw'),dockOut=el('dockOut'),dockHw=el('dockHw');
   const aiBtn=el('aiBtn'),reAiBtn=el('reAiBtn'),sendBtn=el('sendBtn');
@@ -533,28 +469,33 @@ if(isBrowser){
   const hwBar=el('hwBar'),hwTxt=el('hwTxt'),cancelBtn=el('cancelBtn');
   const sp0=el('sp0'),sp1=el('sp1'),bleSheetBtn=el('bleSheetBtn');
 
-  const KEY_API='medkey_cli_api_v1',KEY_PROMPT='medkey_cli_prompt_v3',KEY_PHRASES='medkey_cli_phrases_v1',KEY_HIST='medkey_cli_hist_v1';
-  let apiCfg={baseUrl:'https://api.deepseek.com/chat/completions',model:'deepseek-chat',apiKey:''};
-  try{const s=JSON.parse(localStorage.getItem(KEY_API)||'null');if(s&&typeof s==='object')apiCfg={...apiCfg,...s};}catch{}
+  const KEY_API='medkey_cli_api_v1',KEY_PROMPT='medkey_cli_prompt_v4',KEY_HIST='medkey_cli_hist_v1';
+  let apiCfg={baseUrl:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',apiKey:''};
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY_API)||'null');
+    if(s&&typeof s==='object'){
+      apiCfg={...apiCfg,...s};
+      if(/^https:\/\/api\.deepseek\.com(\/|$)/i.test((apiCfg.baseUrl||'').trim())){
+        if(apiCfg.model==='deepseek-chat'){apiCfg.model='deepseek-flash';localStorage.setItem(KEY_API,JSON.stringify(apiCfg));}
+        else if(apiCfg.model==='deepseek-reasoner'){apiCfg.model='deepseek-flash:think';localStorage.setItem(KEY_API,JSON.stringify(apiCfg));}
+      }
+    }
+  }catch{}
   let surgeryPrompt=DEFAULT_SURGERY_PROMPT;
   try{const sp=localStorage.getItem(KEY_PROMPT);if(sp&&sp.trim())surgeryPrompt=sp;}catch{}
-  let phrases=DEFAULT_PHRASES.slice();
-  try{const p=JSON.parse(localStorage.getItem(KEY_PHRASES)||'null');if(Array.isArray(p)&&p.length)phrases=p.slice(0,15);}catch{}
   let history=[];
   try{const h=JSON.parse(localStorage.getItem(KEY_HIST)||'null');if(Array.isArray(h))history=h.slice(0,10);}catch{}
 
   let workMode='opt'; // 'opt' | 'direct'
   let view='raw';     // 'raw' | 'out' (only used in 'opt')
   let hasGenerated=false;
-  let managingPhrases=false;
-  let aiCtrl=null,aiRunning=false,pendingFollow='';
+  let aiCtrl=null,aiRunning=false;
 
   // BLE state
   let bleDev=null,bleRx=null,bleTx=null,bleReady=false,bleDec=new TextDecoder(),bleBuf='',bleErrMsg='';
   let devState='preview',devMsg='',devTtl=0,speedMode=0,submitting=false,txLock=Promise.resolve();
 
   function savePrompt(){try{localStorage.setItem(KEY_PROMPT,surgeryPrompt);}catch{}}
-  function savePhrases(){try{localStorage.setItem(KEY_PHRASES,JSON.stringify(phrases));}catch{}}
   function saveHistory(){try{localStorage.setItem(KEY_HIST,JSON.stringify(history));}catch{}}
 
   function showToast(msg,cls=''){
@@ -587,14 +528,6 @@ if(isBrowser){
     updateUI();
     outEl.focus();
   };
-
-  function renderGaps(gaps){
-    if(!gaps||!gaps.length||workMode==='direct'||view!=='out'){gapBox.hidden=true;gapList.innerHTML='';return;}
-    gapBox.hidden=false;
-    gapSummary.textContent='⚠ '+gaps.length+' 项待补充';
-    gapList.innerHTML='';
-    gaps.forEach(g=>{const li=document.createElement('li');li.textContent=g;gapList.appendChild(li);});
-  }
 
   function updateAudit(){
     if(view!=='out'||workMode==='direct'||!outEl.value.trim()){auditBar.hidden=true;return;}
@@ -638,7 +571,6 @@ if(isBrowser){
     segRaw.className='seg-btn'+(isOut?'':' on');
     segOut.className='seg-btn'+(isOut?' on':'');
     copyBtn.hidden=!(isOut&&outEl.value.trim());
-    if(isDirect||view!=='out')gapBox.hidden=true;
 
     const ta=activeEditor();
     const v=ta.value,bytes=new TextEncoder().encode(v).length,chars=Array.from(v).length;
@@ -826,7 +758,7 @@ if(isBrowser){
   sp1.onclick=()=>setSpeed(1);
 
   // DeepSeek 流式整理
-  async function runClinicalAi(followNote=''){
+  async function runClinicalAi(){
     if(aiRunning){if(aiCtrl)aiCtrl.abort();return;}
     const rawText=rawEl.value.trim();
     if(!rawText){showToast('请先输入或语音听写病情草稿。','warn');rawEl.focus();return;}
@@ -836,9 +768,8 @@ if(isBrowser){
       showToast('请先填入你自己的 DeepSeek API Key（仅存本机）。','warn');
       return;
     }
-    const hits=scanPhi(rawText+'\n'+followNote);
+    const hits=scanPhi(rawText);
     if(hits.length){
-      pendingFollow=followNote;
       phiMsg.textContent='检测到隐私标识（'+hits.map(x=>x.type+': '+x.val).join('；')+'），发送外部 API 前请先脱敏：';
       phiBanner.hidden=false;
       return;
@@ -847,25 +778,20 @@ if(isBrowser){
     if(aiCtrl)aiCtrl.abort();
     aiCtrl=new AbortController();
     aiRunning=true;hasGenerated=true;workMode='opt';view='out';
-    let userMsg='【原始文本 / 口述草稿】\n'+rawText;
-    if(followNote.trim()){
-      userMsg+='\n\n【当前已整理正文】\n'+outEl.value.trim()+'\n\n【医师补充说明】\n'+followNote.trim()+'\n请将补充信息融入正文后重新输出。';
-    }
-    let acc='';outEl.value='';renderGaps([]);showToast('');updateUI();
+    const userMsg='【原始文本 / 口述草稿】\n'+rawText;
+    const reqBody=Object.assign(resolveApiRequest(apiCfg),{
+      messages:[
+        {role:'system',content:surgeryPrompt+'\n\n'+SYSTEM_FORMAT_GUARD},
+        {role:'user',content:userMsg}
+      ]
+    });
+    let acc='';outEl.value='';showToast('');updateUI();
     try{
       const resp=await fetch(apiCfg.baseUrl.trim(),{
         method:'POST',
         signal:aiCtrl.signal,
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiCfg.apiKey.trim()},
-        body:JSON.stringify({
-          model:apiCfg.model.trim()||'deepseek-chat',
-          stream:true,
-          temperature:0.2,
-          messages:[
-            {role:'system',content:surgeryPrompt+'\n\n'+SYSTEM_FORMAT_GUARD},
-            {role:'user',content:userMsg}
-          ]
-        })
+        body:JSON.stringify(reqBody)
       });
       if(!resp.ok){
         const errBody=await resp.text();
@@ -884,23 +810,25 @@ if(isBrowser){
           const payload=line.slice(5).trim();
           if(payload==='[DONE]')continue;
           try{
-            const j=JSON.parse(payload),delta=j.choices?.[0]?.delta?.content||'';
+            const j=JSON.parse(payload),deltaObj=j.choices?.[0]?.delta;
+            if(!acc&&deltaObj?.reasoning_content){
+              outEl.placeholder='模型深度思考中，请稍候…';
+            }
+            const delta=deltaObj?.content||'';
             if(delta){
               acc+=delta;
-              outEl.value=splitClinicalOutput(acc).body;
+              outEl.value=cleanAiOutput(acc);
               updateUI();
             }
           }catch{}
         }
       }
-      const fin=splitClinicalOutput(acc);
-      outEl.value=fin.body;
-      renderGaps(fin.gaps);
-      if(followNote.trim())followIn.value='';
-      if(fin.body){
+      const finalText=cleanAiOutput(acc);
+      outEl.value=finalText;
+      if(finalText){
         const now=new Date();
         const tm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-        history.unshift({mode:'外科优化',time:tm,raw:rawText,out:fin.body,gaps:fin.gaps});
+        history.unshift({mode:'外科优化',time:tm,raw:rawText,out:finalText});
         if(history.length>10)history.pop();
         saveHistory();
       }
@@ -912,22 +840,20 @@ if(isBrowser){
     }
   }
 
-  aiBtn.onclick=()=>runClinicalAi('');
-  followBtn.onclick=()=>{if(followIn.value.trim())runClinicalAi(followIn.value.trim());};
+  aiBtn.onclick=()=>runClinicalAi();
   reAiBtn.onclick=()=>{view='raw';updateUI();rawEl.focus();};
 
   el('phiRedactBtn').onclick=()=>{
     rawEl.value=redactPhi(rawEl.value);
-    if(pendingFollow)pendingFollow=redactPhi(pendingFollow);
     phiBanner.hidden=true;
-    runClinicalAi(pendingFollow);
+    runClinicalAi();
   };
   el('phiCancelBtn').onclick=()=>{phiBanner.hidden=true;};
 
   segRaw.onclick=()=>{view='raw';updateUI();rawEl.focus();};
   segOut.onclick=()=>{view='out';updateUI();outEl.focus();};
   clearBtn.onclick=()=>{
-    if(view==='out'||workMode==='direct'){outEl.value='';renderGaps([]);bleErrMsg='';}
+    if(view==='out'||workMode==='direct'){outEl.value='';bleErrMsg='';}
     else{rawEl.value='';phiBanner.hidden=true;}
     showToast('');updateUI();activeEditor().focus();
   };
@@ -942,57 +868,9 @@ if(isBrowser){
     symToggle.className='chip-btn'+(symBar.hidden?'':' on');
   };
   document.querySelectorAll('#symBar .sym').forEach(b=>b.addEventListener('click',()=>insertAtCursor(b.textContent)));
-  document.querySelectorAll('#quickChips .qchip').forEach(b=>b.addEventListener('click',()=>{
-    const txt=b.textContent.replace(/^\+\s*/,'');
-    followIn.value=followIn.value.trim()?(followIn.value.trim()+'，'+txt):txt;
-    followIn.focus();
-  }));
 
   rawEl.oninput=()=>{phiBanner.hidden=true;updateUI();};
   outEl.oninput=()=>{bleErrMsg='';updateUI();};
-
-  // 短语抽屉
-  function renderPhraseSheet(){
-    const body=el('phraseBody');
-    body.innerHTML='';
-    phrases.forEach((txt,idx)=>{
-      const row=document.createElement('div');row.className='phrase-item';
-      const span=document.createElement('span');span.className='phrase-txt';span.textContent=txt;
-      row.appendChild(span);
-      if(managingPhrases){
-        const del=document.createElement('button');del.type='button';del.className='txt-btn';
-        del.style.color='var(--err-fg)';del.textContent='删除';
-        del.onclick=(e)=>{
-          e.stopPropagation();
-          phrases.splice(idx,1);
-          if(!phrases.length)phrases=DEFAULT_PHRASES.slice();
-          savePhrases();renderPhraseSheet();
-        };
-        row.appendChild(del);
-      }
-      row.onclick=()=>{
-        if(managingPhrases)return;
-        el('phraseSheet').hidden=true;
-        insertAtCursor(txt);
-      };
-      body.appendChild(row);
-    });
-    if(managingPhrases){
-      const rst=document.createElement('button');rst.type='button';rst.className='sub-cta';
-      rst.textContent='恢复默认短语';
-      rst.onclick=()=>{phrases=DEFAULT_PHRASES.slice();managingPhrases=false;el('mgPhraseBtn').textContent='管理';savePhrases();renderPhraseSheet();};
-      body.appendChild(rst);
-    }
-  }
-  el('phraseOpen').onclick=()=>{managingPhrases=false;el('mgPhraseBtn').textContent='管理';renderPhraseSheet();el('phraseSheet').hidden=false;};
-  el('phraseClose').onclick=()=>{el('phraseSheet').hidden=true;};
-  el('phraseSheet').onclick=e=>{if(e.target===el('phraseSheet'))el('phraseSheet').hidden=true;};
-  el('mgPhraseBtn').onclick=()=>{managingPhrases=!managingPhrases;el('mgPhraseBtn').textContent=managingPhrases?'完成':'管理';renderPhraseSheet();};
-  el('addPhraseBtn').onclick=()=>{
-    const v=activeEditor().value.trim();
-    if(!v||v.length>200||BAD_CHARS.test(v)){showToast('只能把 200 字以内的合法文本存为短语。','warn');return;}
-    if(!phrases.includes(v)){phrases.unshift(v);if(phrases.length>15)phrases.pop();savePhrases();renderPhraseSheet();}
-  };
 
   // 历史抽屉
   function renderHistSheet(){
@@ -1005,7 +883,7 @@ if(isBrowser){
       card.append(m,p);
       card.onclick=()=>{
         rawEl.value=item.raw;outEl.value=item.out;hasGenerated=true;
-        workMode='opt';view='out';renderGaps(item.gaps||[]);el('histSheet').hidden=true;updateUI();
+        workMode='opt';view='out';el('histSheet').hidden=true;updateUI();
       };
       body.appendChild(card);
     });
@@ -1018,7 +896,7 @@ if(isBrowser){
   // 设置抽屉
   function syncModelSel(){
     const sel=el('apiModelSel'),cus=el('apiModelCustom');
-    if(apiCfg.model==='deepseek-chat'||apiCfg.model==='deepseek-reasoner'){sel.value=apiCfg.model;cus.hidden=true;}
+    if(PRESET_MODELS.includes(apiCfg.model)){sel.value=apiCfg.model;cus.hidden=true;}
     else{sel.value='__custom__';cus.hidden=false;cus.value=apiCfg.model;}
   }
   function openCfg(){
@@ -1045,7 +923,7 @@ if(isBrowser){
   el('resetTplBtn').onclick=()=>{surgeryPrompt=DEFAULT_SURGERY_PROMPT;savePrompt();el('editPrompt').value=surgeryPrompt;};
   el('saveCfgBtn').onclick=()=>{
     apiCfg.baseUrl=el('apiUrl').value.trim()||'https://api.deepseek.com/chat/completions';
-    apiCfg.model=el('apiModelSel').value==='__custom__'?(el('apiModelCustom').value.trim()||'deepseek-chat'):el('apiModelSel').value;
+    apiCfg.model=el('apiModelSel').value==='__custom__'?(el('apiModelCustom').value.trim()||'deepseek-flash'):el('apiModelSel').value;
     apiCfg.apiKey=el('apiKey').value.trim();
     try{localStorage.setItem(KEY_API,JSON.stringify(apiCfg));}catch{}
     if(el('editPrompt').value.trim()){surgeryPrompt=el('editPrompt').value.trim();savePrompt();}
