@@ -9,7 +9,7 @@
 <title>MedKey</title>
 <style>
 :root{
-  --bg:#FAF9F5;--card:#FFFFFF;--sand:#F0EEE6;--sand-deep:#E6E3D8;
+  --bg:#FAF9F5;--card:#FFFFFF;--sand:#F0EEE6;--sand-deep:#E6E3D8;--user-bg:#F1EFE7;
   --text:#141413;--muted:#6E6B63;--hint:#A5A298;
   --accent:#D97757;--accent-press:#C26142;--accent-soft:#FBF1EC;--accent-bd:#F0D4C6;
   --ok-bg:#EDF5F0;--ok-fg:#1F6142;--ok-bd:#CBE2D3;
@@ -22,15 +22,15 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
-.app{max-width:520px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:0 14px}
+.app{max-width:520px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:0 14px;overflow:hidden}
 
 /* 极简顶栏 */
-.hdr{position:sticky;top:0;z-index:20;background:rgba(250,249,245,.92);backdrop-filter:blur(10px);height:54px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.hdr{flex:0 0 auto;background:rgba(250,249,245,.94);backdrop-filter:blur(10px);height:52px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
 .mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#FAF9F5;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .brand-name{font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:-.2px;color:var(--text)}
-.hdr-right{display:flex;align-items:center;gap:6px}
-.ble-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--sand-deep);background:var(--card);color:var(--muted);font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.hdr-right{display:flex;align-items:center;gap:4px}
+.ble-pill{display:inline-flex;align-items:center;gap:6px;height:33px;padding:0 10px;border-radius:999px;border:1px solid var(--sand-deep);background:var(--card);color:var(--muted);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
 .ble-pill:active{background:var(--sand)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--hint);flex:0 0 auto}
 .ble-pill.idle{color:var(--text);border-color:var(--sand-deep)}
@@ -46,83 +46,125 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .ble-pill.err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
 .ble-pill.err .dot{background:#DC2626}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
-.icon-btn{width:34px;height:34px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.new-btn{height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--sand-deep);background:var(--card);color:var(--text);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.new-btn[hidden]{display:none}
+.new-btn:active{background:var(--sand)}
+.icon-btn{width:33px;height:33px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .icon-btn:active{background:var(--sand);color:var(--text)}
 
-/* 顶部两栏切换（优化 / 直传） */
-.top-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sand);border-radius:14px;padding:4px;margin:2px 0 10px}
-.sw-btn{height:38px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+/* 顶部两栏切换（AI 对话 / 直传） */
+.top-switch{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sand);border-radius:14px;padding:4px;margin:2px 0 8px}
+.sw-btn{height:36px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
 .sw-btn.on{background:#FFF;color:var(--text);box-shadow:0 1px 4px rgba(20,20,19,.08)}
 
-/* 单一主编辑卡片 */
-.stage{flex:1 1 auto;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--sand-deep);border-radius:20px;box-shadow:0 2px 10px rgba(20,20,19,.03);overflow:hidden;min-height:280px}
-.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 6px;min-height:42px}
-.seg{display:inline-flex;background:var(--sand);border-radius:999px;padding:2px;gap:2px}
-.seg[hidden]{display:none}
-.seg-btn{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;font-family:inherit;padding:4px 12px;border-radius:999px;cursor:pointer}
-.seg-btn.on{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(20,20,19,.08)}
+/* 两模式容器 */
+.pane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.pane[hidden]{display:none}
+
+/* AI 对话滚动区 */
+.chat-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 10px;display:flex;flex-direction:column;gap:12px}
+.chat-empty{margin:auto 0;padding:18px 8px;text-align:center}
+.chat-empty h2{font-family:var(--serif);font-size:20px;font-weight:700;margin:0 0 8px;color:var(--text)}
+.chat-empty p{font-size:13.5px;line-height:1.6;color:var(--muted);margin:0 auto 16px;max-width:340px}
+.ex-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ex-chip{border:1px solid var(--sand-deep);background:var(--card);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;font-family:inherit;cursor:pointer}
+.ex-chip:active{background:var(--accent-soft);border-color:var(--accent-bd);color:var(--accent)}
+
+.chat-list{display:flex;flex-direction:column;gap:12px}
+.msg-u{align-self:flex-end;max-width:86%;background:var(--user-bg);border:1px solid var(--sand-deep);border-radius:18px 18px 4px 18px;padding:10px 13px;display:flex;flex-direction:column;gap:8px}
+.msg-u-imgs{display:flex;flex-wrap:wrap;gap:6px}
+.msg-u-imgs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--sand-deep);background:#fff}
+.msg-u-docs{display:flex;flex-wrap:wrap;gap:6px}
+.doc-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:10px;background:var(--card);border:1px solid var(--sand-deep);font-size:12px;color:var(--text)}
+.msg-u-txt{font-size:15px;line-height:1.58;white-space:pre-wrap;word-break:break-word;user-select:text}
+
+.msg-a{width:100%;background:var(--card);border:1px solid var(--sand-deep);border-radius:18px;padding:13px 14px;box-shadow:0 1px 6px rgba(20,20,19,.03);display:flex;flex-direction:column;gap:10px}
+.msg-a-body{font-size:15.5px;line-height:1.72;color:var(--text);white-space:pre-wrap;word-break:break-word;user-select:text;min-height:24px}
+.msg-a-body.thinking{color:var(--muted);font-style:italic}
+.msg-a-body.err{color:var(--err-fg)}
+.msg-audit{padding:7px 10px;border-radius:10px;font-size:12px;line-height:1.45;background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-fg)}
+.msg-audit.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err-fg)}
+.msg-acts{display:flex;align-items:center;gap:8px;padding-top:4px;border-top:1px solid var(--sand);flex-wrap:wrap}
+.msg-acts[hidden]{display:none}
+.btn-send-pc{height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--accent);color:#FAF9F5;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+.btn-send-pc:active:not(:disabled){background:var(--accent-press)}
+.btn-send-pc:disabled{background:#C8C4B8;cursor:not-allowed}
+.btn-sec{height:34px;padding:0 12px;border:1px solid var(--sand-deep);border-radius:999px;background:var(--bg);color:var(--text);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer}
+.btn-sec:active{background:var(--sand)}
+
+/* 底部输入卡片（AI 对话） */
+.chat-dock{flex:0 0 auto;padding:4px 0 calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.att-wrap{display:flex;flex-direction:column;gap:4px}
+.att-wrap[hidden]{display:none}
+.att-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.att-strip::-webkit-scrollbar{display:none}
+.att-item{position:relative;flex:0 0 auto;border:1px solid var(--sand-deep);border-radius:12px;background:var(--card);overflow:hidden}
+.att-img{width:58px;height:58px;object-fit:cover;display:block}
+.att-doc{height:58px;max-width:170px;padding:8px 26px 8px 10px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.att-doc-name{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-doc-meta{font-size:11px;color:var(--muted)}
+.att-del{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(20,20,19,.68);color:#fff;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.att-tip{font-size:11.5px;color:var(--muted);margin:0;padding-left:2px}
+
+.composer{background:var(--card);border:1px solid var(--sand-deep);border-radius:18px;box-shadow:0 2px 10px rgba(20,20,19,.04);padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.composer:focus-within{border-color:var(--accent)}
+.chat-in{width:100%;border:0;background:transparent;padding:0;font-family:inherit;font-size:15.5px;line-height:1.5;color:var(--text);resize:none;min-height:24px;max-height:120px}
+.chat-in:focus{outline:none}
+.chat-in::placeholder{color:var(--hint)}
+.comp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.comp-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tool-btn{height:32px;padding:0 9px;border-radius:999px;border:1px solid var(--sand-deep);background:var(--bg);color:var(--text);font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tool-btn:active{background:var(--sand)}
+.chat-go{height:34px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:#FAF9F5;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.chat-go:active:not(:disabled){background:var(--accent-press)}
+.chat-go:disabled{background:#C8C4B8;cursor:not-allowed}
+.chat-go.stop{background:var(--sand);color:var(--text);border:1px solid var(--sand-deep)}
+
+/* 直传模式单卡片 */
+.stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--sand-deep);border-radius:20px;box-shadow:0 2px 10px rgba(20,20,19,.03);overflow:hidden}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 6px;min-height:40px}
 .direct-tag{font-size:12.5px;font-weight:600;color:var(--muted)}
-.direct-tag[hidden]{display:none}
 .top-tools{display:flex;align-items:center;gap:4px;margin-left:auto}
 .txt-btn{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-family:inherit;padding:5px 8px;border-radius:8px;cursor:pointer}
 .txt-btn:active{background:var(--sand);color:var(--text)}
 .txt-btn[hidden]{display:none}
-
-/* 隐私脱敏提醒 / 临床核对 */
-.banner{margin:0 14px 8px;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.45;border:1px solid var(--sand-deep);background:var(--sand);color:var(--muted)}
-.banner[hidden]{display:none}
-.banner.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
-.banner.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-fg)}
-.banner.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err-fg)}
-.banner-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.mini-btn{border:1px solid currentColor;background:rgba(255,255,255,.75);color:inherit;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
-
-/* 主输入框 */
-.editor-wrap{flex:1 1 auto;display:flex;flex-direction:column;padding:0 14px}
-textarea.main-ta{width:100%;flex:1 1 auto;min-height:190px;border:0;padding:4px 0 10px;font-family:inherit;font-size:16px;line-height:1.72;color:var(--text);background:transparent;resize:none}
+.editor-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 14px}
+textarea.main-ta{width:100%;flex:1 1 auto;min-height:140px;border:0;padding:4px 0 10px;font-family:inherit;font-size:16px;line-height:1.72;color:var(--text);background:transparent;resize:none}
 textarea.main-ta:focus{outline:none}
 textarea.main-ta::placeholder{color:var(--hint)}
-textarea.main-ta[hidden]{display:none}
-
-/* 医学符号弹条 + 卡片底边微栏 */
 .syms{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-top:1px solid var(--sand);background:#FCFBF8;scrollbar-width:none}
 .syms::-webkit-scrollbar{display:none}
 .syms[hidden]{display:none}
 .sym{flex:0 0 auto;min-width:34px;height:32px;border:1px solid var(--sand-deep);background:var(--card);color:var(--text);border-radius:10px;font-size:15px;font-family:inherit;cursor:pointer}
 .sym:active{background:var(--accent-soft);border-color:var(--accent-bd);color:var(--accent)}
-
 .stage-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--sand);position:relative}
-.foot-left{display:flex;align-items:center;gap:6px}
 .chip-btn{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--sand-deep);background:var(--bg);color:var(--muted);font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer}
 .chip-btn.on{background:var(--accent-soft);border-color:var(--accent-bd);color:var(--accent);font-weight:600}
 .count{font-size:12px;color:var(--hint);font-variant-numeric:tabular-nums}
 .count.bad{color:var(--err-fg);font-weight:600}
 .meter{position:absolute;left:0;right:0;bottom:0;height:2px;background:transparent}
 .meter-fill{height:100%;width:0;background:var(--accent);transition:width .12s,background-color .15s}
+.dock{flex:0 0 auto;padding:10px 0 calc(12px + env(safe-area-inset-bottom))}
+.cta{width:100%;height:48px;border:0;border-radius:14px;background:var(--accent);color:#FAF9F5;font-size:15.5px;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(217,119,87,.22);transition:background-color .12s,transform .08s}
+.cta:active:not(:disabled){background:var(--accent-press);transform:scale(.99)}
+.cta:disabled{background:#C8C4B8;box-shadow:none;cursor:not-allowed}
 
-/* 轻柔提示条 */
-.toast{margin-top:8px;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.45;border:1px solid var(--sand-deep);background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* 共享：隐私拦截 / 硬件等待栏 / 轻柔提示条 */
+.banner{flex:0 0 auto;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.45;border:1px solid var(--err-bd);background:var(--err-bg);color:var(--err-fg)}
+.banner[hidden]{display:none}
+.banner-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mini-btn{border:1px solid currentColor;background:rgba(255,255,255,.78);color:inherit;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.hw-wrap{flex:0 0 auto;margin-bottom:6px}
+.hw-wrap[hidden]{display:none}
+.hw-bar{width:100%;min-height:46px;border-radius:14px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg)}
+.hw-bar.confirmed{border-color:var(--purp-bd);background:var(--purp-bg);color:var(--purp-fg)}
+.hw-bar.typing{border-color:var(--busy-bd);background:var(--busy-bg);color:var(--busy-fg)}
+.hw-cancel{height:32px;padding:0 12px;border-radius:10px;border:1px solid currentColor;background:rgba(255,255,255,.8);color:inherit;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;flex:0 0 auto}
+.toast{flex:0 0 auto;margin:0 0 6px;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.45;border:1px solid var(--sand-deep);background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .toast[hidden]{display:none}
 .toast.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
 .toast.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err-fg)}
 .toast.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-fg)}
-
-/* 底部单手拇指操作区 */
-.dock{position:sticky;bottom:0;z-index:15;background:linear-gradient(to bottom,rgba(250,249,245,0),var(--bg) 18%);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
-.dock-row{display:flex;gap:8px;align-items:center}
-.dock-row[hidden]{display:none}
-.cta{flex:1 1 auto;height:48px;border:0;border-radius:14px;background:var(--accent);color:#FAF9F5;font-size:15.5px;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(217,119,87,.22);transition:background-color .12s,transform .08s}
-.cta:active:not(:disabled){background:var(--accent-press);transform:scale(.99)}
-.cta:disabled{background:#C8C4B8;box-shadow:none;cursor:not-allowed}
-.cta.stop{background:var(--sand);color:var(--text);box-shadow:none;border:1px solid var(--sand-deep)}
-.sub-cta{height:48px;padding:0 15px;border-radius:14px;border:1px solid var(--sand-deep);background:var(--card);color:var(--text);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
-.sub-cta:active:not(:disabled){background:var(--sand)}
-.sub-cta:disabled{opacity:.45}
-
-.hw-bar{width:100%;min-height:48px;border-radius:14px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg)}
-.hw-bar.confirmed{border-color:var(--purp-bd);background:var(--purp-bg);color:var(--purp-fg)}
-.hw-bar.typing{border-color:var(--busy-bd);background:var(--busy-bg);color:var(--busy-fg)}
-.hw-cancel{height:34px;padding:0 13px;border-radius:10px;border:1px solid currentColor;background:rgba(255,255,255,.78);color:inherit;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;flex:0 0 auto}
 
 /* Android Bottom Sheet 底部抽屉 */
 .sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(20,20,19,.36);display:flex;align-items:flex-end;justify-content:center}
@@ -141,6 +183,8 @@ textarea.main-ta[hidden]{display:none}
 .sp-card.on{border-color:var(--accent);background:var(--accent-soft)}
 .sp-card strong{display:block;font-size:14px;color:var(--text)}
 .sp-card span{font-size:12px;color:var(--muted)}
+.sub-cta{height:44px;padding:0 15px;border-radius:14px;border:1px solid var(--sand-deep);background:var(--card);color:var(--text);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.sub-cta:active{background:var(--sand)}
 .hist-item{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--sand-deep);cursor:pointer}
 .hist-item:active{background:var(--sand)}
 .hist-meta{font-size:11.5px;color:var(--muted);margin-bottom:3px}
@@ -158,93 +202,119 @@ textarea.main-ta[hidden]{display:none}
       <span class="brand-name">MedKey</span>
     </div>
     <div class="hdr-right">
-      <button type="button" id="blePill" class="ble-pill"><span class="dot"></span><span id="bleLabel">连蓝牙</span></button>
-      <button type="button" id="histBtn" class="icon-btn" aria-label="历史记录" title="历史记录">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <button type="button" id="blePill" class="ble-pill" title="连接蓝牙硬件">
+        <span class="dot"></span><span id="bleLabel">蓝牙未连</span>
       </button>
-      <button type="button" id="cfgBtn" class="icon-btn" aria-label="设置" title="API 与设置">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <button type="button" id="newChatBtn" class="new-btn" hidden>+ 新对话</button>
+      <button type="button" id="histBtn" class="icon-btn" aria-label="最近记录" title="最近记录">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      </button>
+      <button type="button" id="cfgBtn" class="icon-btn" aria-label="设置" title="设置">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
   </header>
 
   <div class="top-switch" role="tablist" aria-label="工作模式">
-    <button type="button" id="tabOpt" class="sw-btn on" role="tab" aria-selected="true">优化</button>
+    <button type="button" id="tabChat" class="sw-btn on" role="tab" aria-selected="true">AI 对话</button>
     <button type="button" id="tabDir" class="sw-btn" role="tab" aria-selected="false">直传</button>
   </div>
 
-  <main class="stage">
-    <div class="stage-top">
-      <div class="seg" id="viewSeg" hidden>
-        <button type="button" id="segRaw" class="seg-btn on">草稿</button>
-        <button type="button" id="segOut" class="seg-btn">成稿</button>
+  <!-- AI 对话模式 -->
+  <section class="pane" id="chatPane">
+    <div class="chat-scroll" id="chatScroll">
+      <div class="chat-empty" id="chatEmpty">
+        <h2>外科 AI 助手 · DeepSeek V4.1 Flash</h2>
+        <p>可发文字、拍检验单/病历照片或传文档；直接发内容默认按外科规范整理，也可随时提具体要求多轮修改。</p>
+        <div class="ex-chips">
+          <button type="button" class="ex-chip">按外科规范整理成病历</button>
+          <button type="button" class="ex-chip">只提取检验异常值，按时间先后排序</button>
+          <button type="button" class="ex-chip">整理成查房/病程记录</button>
+        </div>
       </div>
-      <span class="direct-tag" id="directTag" hidden>直接发送到写字板</span>
-      <div class="top-tools">
-        <button type="button" id="copyBtn" class="txt-btn" hidden>复制</button>
-        <button type="button" id="clearBtn" class="txt-btn">清空</button>
+      <div class="chat-list" id="chatList"></div>
+    </div>
+
+    <div class="chat-dock">
+      <div class="banner" id="phiBanner" hidden>
+        <div id="phiMsg"></div>
+        <div class="banner-acts">
+          <button type="button" id="phiRedactBtn" class="mini-btn">脱敏并发送</button>
+          <button type="button" id="phiCancelBtn" class="mini-btn">取消</button>
+        </div>
+      </div>
+
+      <div class="att-wrap" id="attWrap" hidden>
+        <div class="att-strip" id="attStrip"></div>
+        <p class="att-tip">拍照或传文档前请遮挡患者姓名、身份证号、住院号。</p>
+      </div>
+
+      <div class="composer">
+        <textarea id="chatInput" class="chat-in" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="输入病情、粘贴文字，或直接提要求…"></textarea>
+        <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+        <input type="file" id="imgIn" accept="image/*" multiple hidden>
+        <input type="file" id="docIn" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv,.json,.log" multiple hidden>
+        <div class="comp-bar">
+          <div class="comp-tools">
+            <button type="button" id="camBtn" class="tool-btn">📷 拍照</button>
+            <button type="button" id="imgBtn" class="tool-btn">🖼️ 相册</button>
+            <button type="button" id="docBtn" class="tool-btn">📎 文档</button>
+          </div>
+          <button type="button" id="chatSendBtn" class="chat-go">发送</button>
+        </div>
       </div>
     </div>
+  </section>
 
-    <div class="banner err" id="phiBanner" hidden>
-      <div id="phiMsg"></div>
-      <div class="banner-acts">
-        <button type="button" id="phiRedactBtn" class="mini-btn">脱敏并整理</button>
-        <button type="button" id="phiCancelBtn" class="mini-btn">取消</button>
+  <!-- 直传模式 -->
+  <section class="pane" id="directPane" hidden>
+    <main class="stage">
+      <div class="stage-top">
+        <span class="direct-tag">直接发送到写字板</span>
+        <div class="top-tools">
+          <button type="button" id="copyBtn" class="txt-btn" hidden>复制</button>
+          <button type="button" id="clearBtn" class="txt-btn">清空</button>
+        </div>
       </div>
-    </div>
-
-    <div class="banner" id="auditBar" hidden></div>
-
-    <div class="editor-wrap">
-      <textarea id="raw" class="main-ta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="输入或语音口述大白话病情…&#10;例如：左小腿被车撞了3小时，肿得厉害不敢动，2小时前外院拍片说胫骨骨折，打了个石膏过来想住院手术。以前高血压吃氨氯地平，青霉素过敏。"></textarea>
-      <textarea id="out" class="main-ta" hidden autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="整理后的规范病历文书（可直接点击修改，或粘贴任意要发给电脑的文本）。"></textarea>
-    </div>
-
-    <div class="syms" id="symBar" hidden aria-label="医学符号">
-      <button type="button" class="sym">±</button>
-      <button type="button" class="sym">μ</button>
-      <button type="button" class="sym">℃</button>
-      <button type="button" class="sym">≤</button>
-      <button type="button" class="sym">≥</button>
-      <button type="button" class="sym">×</button>
-      <button type="button" class="sym">–</button>
-      <button type="button" class="sym">°</button>
-      <button type="button" class="sym">α</button>
-      <button type="button" class="sym">β</button>
-      <button type="button" class="sym">→</button>
-      <button type="button" class="sym">、</button>
-    </div>
-
-    <div class="stage-foot">
-      <div class="foot-left">
+      <div class="editor-wrap">
+        <textarea id="out" class="main-ta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="直接粘贴或输入要发送到电脑写字板的文本（不经过 AI 改写）…"></textarea>
+      </div>
+      <div class="syms" id="symBar" hidden aria-label="医学符号">
+        <button type="button" class="sym">±</button>
+        <button type="button" class="sym">μ</button>
+        <button type="button" class="sym">℃</button>
+        <button type="button" class="sym">≤</button>
+        <button type="button" class="sym">≥</button>
+        <button type="button" class="sym">×</button>
+        <button type="button" class="sym">–</button>
+        <button type="button" class="sym">°</button>
+        <button type="button" class="sym">α</button>
+        <button type="button" class="sym">β</button>
+        <button type="button" class="sym">→</button>
+        <button type="button" class="sym">、</button>
+      </div>
+      <div class="stage-foot">
         <button type="button" id="symToggle" class="chip-btn">± 符号</button>
+        <span class="count" id="cnt">0 字 · 0 / 4096 B</span>
+        <div class="meter"><div id="bar" class="meter-fill"></div></div>
       </div>
-      <span class="count" id="cnt">0 字</span>
-      <div class="meter"><div id="bar" class="meter-fill"></div></div>
+    </main>
+    <footer class="dock">
+      <button type="button" id="sendBtn" class="cta">连接蓝牙后发送</button>
+    </footer>
+  </section>
+
+  <div class="hw-wrap" id="dockHw" hidden>
+    <div class="hw-bar" id="hwBar">
+      <span id="hwTxt">黄灯 · 长按正面键至紫灯</span>
+      <button type="button" id="cancelBtn" class="hw-cancel">取消</button>
     </div>
-  </main>
+  </div>
 
   <div class="toast" id="toast" hidden>
     <span id="toastTxt"></span>
     <button type="button" id="toastClose" class="txt-btn" style="padding:2px 6px">✕</button>
   </div>
-
-  <footer class="dock">
-    <div class="dock-row" id="dockRaw">
-      <button type="button" id="aiBtn" class="cta">优化整理</button>
-    </div>
-    <div class="dock-row" id="dockOut" hidden>
-      <button type="button" id="reAiBtn" class="sub-cta" title="回到草稿或重新整理">↻ 重整</button>
-      <button type="button" id="sendBtn" class="cta">连接蓝牙后发送</button>
-    </div>
-    <div class="dock-row" id="dockHw" hidden>
-      <div class="hw-bar" id="hwBar">
-        <span id="hwTxt">黄灯 · 请长按正面键至紫灯</span>
-        <button type="button" id="cancelBtn" class="hw-cancel">取消</button>
-      </div>
-    </div>
-  </footer>
 </div>
 
 <!-- 设置抽屉 -->
@@ -252,7 +322,7 @@ textarea.main-ta[hidden]{display:none}
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="handle"></div>
     <div class="sheet-hd">
-      <span class="sheet-title">设置与外科模板</span>
+      <span class="sheet-title">设置与模型</span>
       <button type="button" id="cfgClose" class="txt-btn">完成</button>
     </div>
     <div class="sheet-body">
@@ -277,10 +347,10 @@ textarea.main-ta[hidden]{display:none}
       <div class="fld">
         <label>模型与接口</label>
         <select id="apiModelSel">
-          <option value="deepseek-flash">deepseek-flash（V4.1-Flash-1214 · 快速，推荐）</option>
-          <option value="deepseek-flash:think">deepseek-flash（V4.1-Flash-1214 · 深度思考）</option>
-          <option value="deepseek-v4-pro">deepseek-v4-pro（V4-Pro-0813 · 快速）</option>
-          <option value="deepseek-v4-pro:think">deepseek-v4-pro（V4-Pro-0813 · 深度思考）</option>
+          <option value="deepseek-flash">deepseek-flash（V4.1-Flash-1214 · 快速，推荐，支持图片与文档）</option>
+          <option value="deepseek-flash:think">deepseek-flash（V4.1-Flash-1214 · 深度思考，支持图片与文档）</option>
+          <option value="deepseek-v4-pro">deepseek-v4-pro（V4-Pro-0813 · 仅纯文本）</option>
+          <option value="deepseek-v4-pro:think">deepseek-v4-pro（V4-Pro-0813 · 仅纯文本深度思考）</option>
           <option value="__custom__">自定义模型名称…</option>
         </select>
         <input type="text" id="apiModelCustom" placeholder="自定义模型名" style="margin-top:6px" hidden>
@@ -288,7 +358,7 @@ textarea.main-ta[hidden]{display:none}
       </div>
 
       <div class="fld">
-        <label>外科文书优化规范（自动识别主诉/现病史/既往史/病程/出院或润色已成稿）</label>
+        <label>AI 默认工作规则（支持按指令对话、自动识别病历、识图与文档提取）</label>
         <textarea id="editPrompt"></textarea>
       </div>
 
@@ -296,7 +366,7 @@ textarea.main-ta[hidden]{display:none}
         <button type="button" id="resetTplBtn" class="sub-cta" style="flex:1">恢复默认</button>
         <button type="button" id="saveCfgBtn" class="cta" style="flex:1;height:44px">保存设置</button>
       </div>
-      <p class="note">隐私红线：请勿将真实姓名、身份证号、手机号、住院号发送至云端 API。</p>
+      <p class="note">隐私红线：拍照或上传文档前请遮挡患者姓名、身份证号与住院号；文档走官方 Files API 时自动设置 1 小时过期。</p>
     </div>
   </div>
 </div>
@@ -306,7 +376,7 @@ textarea.main-ta[hidden]{display:none}
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="handle"></div>
     <div class="sheet-hd">
-      <span class="sheet-title">最近记录（仅存本机）</span>
+      <span class="sheet-title">最近对话（仅存本机）</span>
       <div style="display:flex;gap:4px">
         <button type="button" id="histClearBtn" class="txt-btn" style="color:var(--err-fg)">清空</button>
         <button type="button" id="histClose" class="txt-btn">关闭</button>
@@ -366,7 +436,7 @@ function scanPhi(text){
 function redactPhi(text){
   return text
     .replace(PHI_ID_RE,'[身份证已脱敏]')
-    .replace(PHI_PHONE_RE,'[电话已脱敏]')
+    .replace(PHI_PHONE_RE,'[手机号已脱敏]')
     .replace(PHI_LABEL_RE,'$1[已脱敏]')
     .replace(PHI_PAT_COLON_RE,'$1[已脱敏]')
     .replace(PHI_PAT_NAME_RE,'患者[已脱敏]');
@@ -422,54 +492,111 @@ function auditClinical(raw,out){
   return{sideAdded,sideMissing,numAdded:numDiff.added,numMissing:numDiff.missing};
 }
 
-const DEFAULT_SURGERY_PROMPT=`你是中国三甲医院资深外科主治医师。请根据用户输入自动判断临床文书意图并输出规范的中文外科病历纯文本，不要让用户手动分类：
-1. 自动识别与对应规范：
-   - 若明显是主诉草稿：按“精确部位与侧别 + 主要症状/体征 + 持续时间”提炼（尽量 ≤20 字，不编造确诊诊断）。
-   - 若是现病史或散乱口述病情：按“起病时间与明确诱因 → 主要症状的部位/侧别/性质/程度/持续与缓解因素 → 伴随症状 → 院外及本院诊治经过（所有检查、检验、影像及处理必须严格按时间先后顺序排列，保留时间、医院及全部数值与单位） → 来诊目的与一般情况”整理。
-   - 若是既往史/个人史/过敏史：梳理基础慢病及用药控制、手术外伤史、输血史、药物食物过敏史、烟酒史；原文未提严禁编造“否认”。
-   - 若是病程记录/查房/术前小结：按“主观症状与一般情况 → 专科查体（切口敷料、红肿渗出、引流管及引流量 mL、末梢血运感觉活动） → 复查数值对比 → 下一步计划”整理。
-   - 若是出院摘要/会诊摘要：按“入院病情 → 关键检查 → 手术日期/麻醉/术式或保守方案 → 恢复与出院状态 → 出院带药与随访”整理。
-   - 若混合多种信息：按自然临床板块（如主诉、现病史、既往史等）分块输出；若输入本身已较规范，则保持原格式与结构，仅做临床术语规范化、时间顺序梳理及标点润色，不过度删改。
-2. 绝对铁律：严格忠于原文事实，100% 保留左/右/双侧侧别及所有时间、剂量、检验数字与单位；严禁编造或脑补原文未提及的阴性症状、体征或检查结果，原文未提及的内容直接省略，不要输出任何“缺项提醒”“待补充”或补充建议。`;
+const DEFAULT_MM_PROMPT='请识别图片或文档中的临床资料，按外科病历规范整理成可直接录入电子病历的纯文本。';
+
+const DEFAULT_SURGERY_PROMPT=`你是中国三甲医院资深外科主治医师，同时是支持多轮交互的临床 AI 助手。请按以下优先级工作：
+1. 若用户给出了明确要求（例如提取指定异常值、改写语气、扩写/精简、中英互译、回答临床问题、按某条意见继续修改上一轮文书等），请严格遵循用户的具体要求回复，并承接多轮上下文。
+2. 若用户仅发来口述草稿、拍照病历/检验单/检查报告或临床文档而未附带额外指令，请自动识别文书类型（主诉 ≤20 字、现病史含检查严格按时间先后顺序排列、既往史/过敏史不擅写“否认”、查房/病程记录、出院摘要或混合分块；已是规范成稿则沿用原结构轻度润色）整理为规范中文外科病历。
+3. 绝对铁律：100% 忠实保留原文、图片及文档中的左/右/双侧侧别、日期时间、剂量及全部检验数值与单位；图片/文字模糊无法辨认处明确标注“[字迹模糊]”，严禁脑补或编造未提及的阴性症状或体征；未提及内容直接省略，不要主动输出“缺项提醒”或补充建议（除非用户主动要求列出缺项）。`;
 
 const SYSTEM_FORMAT_GUARD=`
-输出硬性格式协议（必须严格遵守）：
-1. 直接输出整理后的中文临床病历纯文本正文，可直接录入医院电子病历；不要输出任何前言、说明、总结、标题包裹（如“===正文===”）、“缺项提醒”、待补充建议或追问，也不要使用 Markdown 标题(#)、加粗(**)、代码块(\`\`\`)或任何表情符号。
-2. 符号优先使用标准医学字符（± μ ℃ ≤ ≥ × – °），不要使用制表符或生僻表情符号。
-3. 严禁虚构或替用户脑补任何原文未提及的症状、阴性体征、时间点、药物剂量或化验数值；必须100%忠实保留原文中的左/右/双侧及所有数字与单位，原文未提及的内容直接省略。`.trim();
+输出格式要求：
+1. 直接输出干净、可直接录入电子病历的中文纯文本（或用户要求的内容），不要使用 Markdown 标题(#)、加粗(**)、代码块(\`\`\`)或任何表情符号。
+2. 符号优先使用标准医学字符（± μ ℃ ≤ ≥ × – °），不使用制表符。
+3. 未经用户要求，不附加寒暄、总结或“缺项提醒”。`.trim();
 
 const PRESET_MODELS=['deepseek-flash','deepseek-flash:think','deepseek-v4-pro','deepseek-v4-pro:think'];
-function resolveApiRequest(cfg){
+function resolveApiRequest(cfg,hasMultimodal=false){
   const url=(cfg&&cfg.baseUrl?String(cfg.baseUrl):'').trim();
   const rawModel=(cfg&&cfg.model?String(cfg.model):'').trim()||'deepseek-flash';
   const isOfficial=/^https:\/\/api\.deepseek\.com(\/|$)/i.test(url);
-  const req={model:rawModel,stream:true,temperature:0.2};
-  if(rawModel==='deepseek-flash'||rawModel==='deepseek-v4-pro'){
+  let effectiveModel=rawModel;
+  let switched=false;
+  if(hasMultimodal&&isOfficial&&(rawModel==='deepseek-v4-pro'||rawModel==='deepseek-v4-pro:think')){
+    effectiveModel=rawModel.endsWith(':think')?'deepseek-flash:think':'deepseek-flash';
+    switched=true;
+  }
+  const req={model:effectiveModel,stream:true,temperature:0.2};
+  if(effectiveModel==='deepseek-flash'||effectiveModel==='deepseek-v4-pro'){
     if(isOfficial)req.thinking={type:'disabled'};
-  }else if(rawModel==='deepseek-flash:think'||rawModel==='deepseek-v4-pro:think'){
-    req.model=rawModel.replace(/:think$/,'');
+  }else if(effectiveModel==='deepseek-flash:think'||effectiveModel==='deepseek-v4-pro:think'){
+    req.model=effectiveModel.replace(/:think$/,'');
     if(isOfficial)req.thinking={type:'enabled'};
   }
+  if(switched)Object.defineProperty(req,'autoSwitchedToFlash',{value:true,enumerable:false});
   return req;
+}
+
+function resolveFilesEndpoint(baseUrl){
+  const u=String(baseUrl||'').trim()||'https://api.deepseek.com/chat/completions';
+  if(/^https:\/\/api\.deepseek\.com(\/|$)/i.test(u))return 'https://api.deepseek.com/files';
+  if(/\/chat\/completions\/?$/i.test(u))return u.replace(/\/chat\/completions\/?$/i,'/files');
+  try{const p=new URL(u);return p.origin+'/v1/files';}catch{return 'https://api.deepseek.com/files';}
+}
+
+function classifyFile(fileName,mimeType,sizeBytes=0){
+  const name=String(fileName||'').toLowerCase();
+  const mime=String(mimeType||'').toLowerCase();
+  const ext=name.includes('.')?name.slice(name.lastIndexOf('.')):'';
+  if(mime.startsWith('image/')||['.jpg','.jpeg','.png','.gif','.webp','.bmp','.heic','.heif'].includes(ext)){
+    return{kind:'image'};
+  }
+  if(['.txt','.md','.csv','.json','.log'].includes(ext)||mime.startsWith('text/')){
+    if(sizeBytes<=200*1024)return{kind:'local_text',purpose:'user_data'};
+    return{kind:'upload',purpose:'user_data'};
+  }
+  if(['.xlsx','.xls','.epub','.mobi'].includes(ext)){
+    return{kind:'upload',purpose:'user_data'};
+  }
+  if(['.pdf','.doc','.docx','.ppt','.pptx'].includes(ext)){
+    return{kind:'upload',purpose:'text_recognition'};
+  }
+  return{kind:'unsupported'};
+}
+
+function buildUserContentParts(userText,uploadedFiles,imageDataUrls,localTexts){
+  const textPart=String(userText||'').trim();
+  const ups=Array.isArray(uploadedFiles)?uploadedFiles:[];
+  const imgs=Array.isArray(imageDataUrls)?imageDataUrls:[];
+  const locs=Array.isArray(localTexts)?localTexts:[];
+  if(!ups.length&&!imgs.length&&!locs.length)return textPart;
+  const parts=[];
+  for(const f of ups){
+    if(f&&f.id)parts.push({type:'file',file_id:f.id});
+  }
+  for(const u of imgs){
+    if(u)parts.push({type:'image_url',image_url:{url:u}});
+  }
+  const chunks=[];
+  for(const lt of locs){
+    if(lt&&lt.text)chunks.push('【文档：'+(lt.name||'文本')+'】\n'+lt.text);
+  }
+  if(textPart)chunks.push(textPart);
+  else chunks.push(DEFAULT_MM_PROMPT);
+  parts.push({type:'text',text:chunks.join('\n\n')});
+  return parts;
 }
 
 const isBrowser=typeof window!=='undefined'&&typeof document!=='undefined'&&typeof document.querySelectorAll==='function';
 
 if(isBrowser){
   const el=id=>document.getElementById(id);
-  const rawEl=el('raw'),outEl=el('out'),cntEl=el('cnt'),barEl=el('bar');
-  const blePill=el('blePill'),bleLabel=el('bleLabel');
-  const viewSeg=el('viewSeg'),segRaw=el('segRaw'),segOut=el('segOut'),directTag=el('directTag');
+  const blePill=el('blePill'),bleLabel=el('bleLabel'),newChatBtn=el('newChatBtn');
+  const tabChat=el('tabChat'),tabDir=el('tabDir');
+  const chatPane=el('chatPane'),directPane=el('directPane');
+  const chatScroll=el('chatScroll'),chatEmpty=el('chatEmpty'),chatList=el('chatList');
+  const phiBanner=el('phiBanner'),phiMsg=el('phiMsg');
+  const attWrap=el('attWrap'),attStrip=el('attStrip');
+  const chatInput=el('chatInput'),chatSendBtn=el('chatSendBtn');
+  const camIn=el('camIn'),imgIn=el('imgIn'),docIn=el('docIn');
+  const outEl=el('out'),cntEl=el('cnt'),barEl=el('bar');
   const copyBtn=el('copyBtn'),clearBtn=el('clearBtn'),symBar=el('symBar'),symToggle=el('symToggle');
-  const phiBanner=el('phiBanner'),phiMsg=el('phiMsg'),auditBar=el('auditBar');
+  const sendBtn=el('sendBtn');
+  const dockHw=el('dockHw'),hwBar=el('hwBar'),hwTxt=el('hwTxt'),cancelBtn=el('cancelBtn');
   const toast=el('toast'),toastTxt=el('toastTxt');
-  const dockRaw=el('dockRaw'),dockOut=el('dockOut'),dockHw=el('dockHw');
-  const aiBtn=el('aiBtn'),reAiBtn=el('reAiBtn'),sendBtn=el('sendBtn');
-  const tabOpt=el('tabOpt'),tabDir=el('tabDir');
-  const hwBar=el('hwBar'),hwTxt=el('hwTxt'),cancelBtn=el('cancelBtn');
   const sp0=el('sp0'),sp1=el('sp1'),bleSheetBtn=el('bleSheetBtn');
 
-  const KEY_API='medkey_cli_api_v1',KEY_PROMPT='medkey_cli_prompt_v4',KEY_HIST='medkey_cli_hist_v1';
+  const KEY_API='medkey_cli_api_v1',KEY_PROMPT='medkey_cli_prompt_v5',KEY_HIST='medkey_cli_hist_v2';
   let apiCfg={baseUrl:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',apiKey:''};
   try{
     const s=JSON.parse(localStorage.getItem(KEY_API)||'null');
@@ -486,17 +613,17 @@ if(isBrowser){
   let history=[];
   try{const h=JSON.parse(localStorage.getItem(KEY_HIST)||'null');if(Array.isArray(h))history=h.slice(0,10);}catch{}
 
-  let workMode='opt'; // 'opt' | 'direct'
-  let view='raw';     // 'raw' | 'out' (only used in 'opt')
-  let hasGenerated=false;
-  let aiCtrl=null,aiRunning=false;
+  let workMode='chat'; // 'chat' | 'direct'
+  let chatMessages=[]; // { role:'user'|'assistant', text, apiContent, images?:[], docs?:[], auditText?:string, isError?:boolean, done?:boolean }
+  let pendingAtts=[];  // { id, kind, purpose?, file?, name, size, dataUrl?, text?, uploadedId? }
+  let aiCtrl=null,aiRunning=false,uploadingFiles=false,phiBypass=false;
 
   // BLE state
   let bleDev=null,bleRx=null,bleTx=null,bleReady=false,bleDec=new TextDecoder(),bleBuf='',bleErrMsg='';
   let devState='preview',devMsg='',devTtl=0,speedMode=0,submitting=false,txLock=Promise.resolve();
 
   function savePrompt(){try{localStorage.setItem(KEY_PROMPT,surgeryPrompt);}catch{}}
-  function saveHistory(){try{localStorage.setItem(KEY_HIST,JSON.stringify(history));}catch{}}
+  function saveHistoryList(){try{localStorage.setItem(KEY_HIST,JSON.stringify(history));}catch{}}
 
   function showToast(msg,cls=''){
     if(!msg){toast.hidden=true;return;}
@@ -505,109 +632,220 @@ if(isBrowser){
     toast.hidden=false;
   }
 
-  function activeEditor(){return (workMode==='direct'||view==='out')?outEl:rawEl;}
+  function isHwBusy(st){return st==='pending'||st==='confirmed'||st==='typing';}
 
-  function insertAtCursor(str){
-    const ta=activeEditor();
-    if(typeof ta.selectionStart==='number'&&typeof ta.selectionEnd==='number'){
-      const a=ta.selectionStart,z=ta.selectionEnd;
-      ta.value=ta.value.slice(0,a)+str+ta.value.slice(z);
-      ta.selectionStart=ta.selectionEnd=a+str.length;
-    }else{ta.value+=str;}
-    ta.focus();
-    updateUI();
+  function fmtSize(bytes){
+    if(bytes<1024)return bytes+' B';
+    if(bytes<1024*1024)return Math.round(bytes/1024)+' KB';
+    return (bytes/(1024*1024)).toFixed(1)+' MB';
   }
 
-  tabOpt.onclick=()=>{
-    workMode='opt';
-    if(view==='out'&&!outEl.value.trim())view='raw';
-    updateUI();
-  };
-  tabDir.onclick=()=>{
-    workMode='direct';
-    updateUI();
-    outEl.focus();
-  };
+  function autoResizeChat(){
+    chatInput.style.height='auto';
+    chatInput.style.height=Math.min(120,Math.max(24,chatInput.scrollHeight))+'px';
+  }
 
-  function updateAudit(){
-    if(view!=='out'||workMode==='direct'||!outEl.value.trim()){auditBar.hidden=true;return;}
-    const r=rawEl.value.trim(),o=outEl.value.trim();
-    auditBar.hidden=false;
-    if(!r){auditBar.className='banner ok';auditBar.textContent='直接编辑模式，请核对左右侧与数字。';return;}
-    const res=auditClinical(r,o);
-    const msgs=[];let cls='banner ok';
+  function scrollChatBottom(){
+    chatScroll.scrollTop=chatScroll.scrollHeight;
+  }
+
+  function insertAtDirectCursor(txt){
+    const s=outEl.selectionStart||0,e=outEl.selectionEnd||0,v=outEl.value;
+    outEl.value=v.slice(0,s)+txt+v.slice(e);
+    outEl.focus();
+    const pos=s+txt.length;
+    outEl.setSelectionRange(pos,pos);
+    bleErrMsg='';updateUI();
+  }
+
+  function renderAtts(){
+    attWrap.hidden=pendingAtts.length===0;
+    attStrip.innerHTML='';
+    pendingAtts.forEach(a=>{
+      const box=document.createElement('div');
+      box.className='att-item';
+      if(a.kind==='image'&&a.dataUrl){
+        const im=document.createElement('img');
+        im.className='att-img';im.src=a.dataUrl;im.alt=a.name||'照片';
+        box.appendChild(im);
+      }else{
+        const d=document.createElement('div');
+        d.className='att-doc';
+        const n=document.createElement('div');n.className='att-doc-name';n.textContent='📄 '+a.name;
+        const m=document.createElement('div');m.className='att-doc-meta';m.textContent=fmtSize(a.size||0);
+        d.append(n,m);
+        box.appendChild(d);
+      }
+      const del=document.createElement('button');
+      del.type='button';del.className='att-del';del.textContent='×';del.setAttribute('aria-label','移除附件');
+      del.onclick=()=>{
+        pendingAtts=pendingAtts.filter(x=>x.id!==a.id);
+        renderAtts();updateUI();
+      };
+      box.appendChild(del);
+      attStrip.appendChild(box);
+    });
+  }
+
+  function computeAuditWarn(msg){
+    if(!msg.auditText||!msg.text||msg.isError)return null;
+    const res=auditClinical(msg.auditText,msg.text);
+    const msgs=[];let isErr=false;
     if(res.sideAdded.length||res.sideMissing.length){
-      cls='banner err';
+      isErr=true;
       if(res.sideAdded.length)msgs.push('侧别新增：'+res.sideAdded.join('、'));
       if(res.sideMissing.length)msgs.push('原侧别缺失：'+res.sideMissing.join('、'));
-    }else{msgs.push('✓ 左右侧别一致');}
+    }
     if(res.numAdded.length||res.numMissing.length){
-      if(cls==='banner ok')cls='banner warn';
-      if(res.numAdded.length)msgs.push('成稿多出数字：'+res.numAdded.join('、'));
-      if(res.numMissing.length)msgs.push('成稿遗漏数字：'+res.numMissing.join('、'));
-    }else{msgs.push('数值一致');}
-    auditBar.className=cls;
-    auditBar.textContent=msgs.join(' · ');
+      if(res.numAdded.length)msgs.push('多出数字：'+res.numAdded.join('、'));
+      if(res.numMissing.length)msgs.push('遗漏数字：'+res.numMissing.join('、'));
+    }
+    if(!msgs.length)return null;
+    return{isErr,text:'⚠ 核对提醒：'+msgs.join(' · ')};
   }
 
-  function isHwBusy(st){return st==='pending'||st==='confirmed'||st==='typing';}
+  function renderChat(){
+    chatEmpty.hidden=chatMessages.length>0;
+    chatList.innerHTML='';
+    chatMessages.forEach(msg=>{
+      if(msg.role==='user'){
+        const wrap=document.createElement('div');
+        wrap.className='msg-u';
+        if(msg.images&&msg.images.length){
+          const imgs=document.createElement('div');imgs.className='msg-u-imgs';
+          msg.images.forEach(src=>{
+            const im=document.createElement('img');im.src=src;im.alt='上传图片';imgs.appendChild(im);
+          });
+          wrap.appendChild(imgs);
+        }
+        if(msg.docs&&msg.docs.length){
+          const docs=document.createElement('div');docs.className='msg-u-docs';
+          msg.docs.forEach(name=>{
+            const tag=document.createElement('span');tag.className='doc-tag';tag.textContent='📄 '+name;docs.appendChild(tag);
+          });
+          wrap.appendChild(docs);
+        }
+        if(msg.text){
+          const t=document.createElement('div');t.className='msg-u-txt';t.textContent=msg.text;
+          wrap.appendChild(t);
+        }
+        chatList.appendChild(wrap);
+      }else{
+        const card=document.createElement('div');
+        card.className='msg-a';
+        const body=document.createElement('div');
+        body.className='msg-a-body'+(msg.isError?' err':(msg.thinking&&!msg.text?' thinking':''));
+        body.textContent=msg.text||(msg.thinking?'模型深度思考中，请稍候…':'');
+        card.appendChild(body);
+        msg._bodyEl=body;
+
+        const auditBox=document.createElement('div');
+        auditBox.className='msg-audit';
+        auditBox.hidden=true;
+        card.appendChild(auditBox);
+        msg._auditEl=auditBox;
+
+        const acts=document.createElement('div');
+        acts.className='msg-acts';
+        acts.hidden=!msg.done||!msg.text||!!msg.isError;
+        const bSend=document.createElement('button');
+        bSend.type='button';bSend.className='btn-send-pc';bSend.textContent='发送到电脑';
+        bSend.onclick=()=>sendTextToBoard(msg.text);
+        const bEdit=document.createElement('button');
+        bEdit.type='button';bEdit.className='btn-sec';bEdit.textContent='编辑再发';
+        bEdit.onclick=()=>{
+          outEl.value=cleanPlainText(msg.text);
+          workMode='direct';
+          updateUI();
+          outEl.focus();
+        };
+        const bCopy=document.createElement('button');
+        bCopy.type='button';bCopy.className='txt-btn';bCopy.textContent='复制';
+        bCopy.onclick=async()=>{
+          try{await navigator.clipboard.writeText(msg.text);showToast('已复制到手机剪贴板。','ok');}catch{}
+        };
+        acts.append(bSend,bEdit,bCopy);
+        card.appendChild(acts);
+        msg._actsEl=acts;
+        msg._sendBtnEl=bSend;
+
+        if(msg.done){
+          const warn=computeAuditWarn(msg);
+          if(warn){
+            auditBox.hidden=false;
+            auditBox.className='msg-audit'+(warn.isErr?' err':'');
+            auditBox.textContent=warn.text;
+          }
+        }
+        chatList.appendChild(card);
+      }
+    });
+    scrollChatBottom();
+  }
 
   function updateUI(){
     const isDirect=workMode==='direct';
-    const isOut=view==='out'||isDirect;
-    tabOpt.className='sw-btn'+(isDirect?'':' on');
-    tabOpt.setAttribute('aria-selected',String(!isDirect));
+    tabChat.className='sw-btn'+(isDirect?'':' on');
+    tabChat.setAttribute('aria-selected',String(!isDirect));
     tabDir.className='sw-btn'+(isDirect?' on':'');
     tabDir.setAttribute('aria-selected',String(isDirect));
+    chatPane.hidden=isDirect;
+    directPane.hidden=!isDirect;
+    newChatBtn.hidden=isDirect||chatMessages.length===0;
 
-    rawEl.hidden=isOut;
-    outEl.hidden=!isOut;
-    outEl.placeholder=isDirect
-      ?'直接粘贴或输入要发送到电脑写字板的文本（不经过 AI 改写）…'
-      :'整理后的规范病历文书（可直接点击修改，或粘贴要发给电脑的文本）。';
+    // 聊天按钮态
+    if(uploadingFiles){
+      chatSendBtn.textContent='解析中…';
+      chatSendBtn.className='chat-go';
+      chatSendBtn.disabled=true;
+    }else if(aiRunning){
+      chatSendBtn.textContent='停止';
+      chatSendBtn.className='chat-go stop';
+      chatSendBtn.disabled=false;
+    }else{
+      chatSendBtn.textContent='发送';
+      chatSendBtn.className='chat-go';
+      chatSendBtn.disabled=false;
+    }
 
-    viewSeg.hidden=isDirect||(!hasGenerated&&!outEl.value.trim());
-    directTag.hidden=!isDirect;
-    segRaw.className='seg-btn'+(isOut?'':' on');
-    segOut.className='seg-btn'+(isOut?' on':'');
-    copyBtn.hidden=!(isOut&&outEl.value.trim());
-
-    const ta=activeEditor();
-    const v=ta.value,bytes=new TextEncoder().encode(v).length,chars=Array.from(v).length;
+    // 直传统计与按钮态
+    const v=outEl.value,bytes=new TextEncoder().encode(v).length,chars=Array.from(v).length;
     const over=bytes>4096,bad=BAD_CHARS.test(v);
     cntEl.textContent=chars+' 字 · '+bytes+' / 4096 B';
     cntEl.className='count'+((over||bad)?' bad':'');
     barEl.style.width=Math.min(100,Math.round(bytes*100/4096))+'%';
     barEl.style.backgroundColor=(over||bad)?'#A82C26':(bytes>3480?'#D98218':'#D97757');
+    copyBtn.hidden=!v.trim();
 
-    updateAudit();
-
-    // 顶栏蓝牙胶囊 & 设置内速度状态
     const busy=isHwBusy(devState);
-    sp0.className='sp-card'+(speedMode===0?' on':'');
-    sp1.className='sp-card'+(speedMode===1?' on':'');
-    sp0.disabled=sp1.disabled=!bleReady||busy||submitting;
-    bleSheetBtn.textContent=bleReady?'断开 MedKey 蓝牙':'连接 MedKey 蓝牙';
-
-    let pCls='ble-pill',pTxt='连蓝牙';
-    if(bleReady){
-      if(submitting){pCls='ble-pill pending';pTxt='发送中';}
-      else if(bleErrMsg){pCls='ble-pill err';pTxt='被拒绝';}
-      else if(devState==='pending'){pCls='ble-pill pending';pTxt='黄灯 '+(devTtl>0?devTtl+'s':'');}
-      else if(devState==='confirmed'){pCls='ble-pill confirmed';pTxt='松手';}
-      else if(devState==='typing'){pCls='ble-pill typing';pTxt='输入中';}
-      else if(devState==='done'){pCls='ble-pill done';pTxt='已完成';}
-      else if(devState==='aborted'){pCls='ble-pill err';pTxt='已中止';}
-      else{pCls='ble-pill idle';pTxt='蓝牙就绪';}
+    if(!bleReady){
+      sendBtn.textContent='连接蓝牙后发送';
+      sendBtn.disabled=false;
+    }else if(submitting){
+      sendBtn.textContent='正在发送…';
+      sendBtn.disabled=true;
+    }else if(bad){
+      sendBtn.textContent='含控制符或表情（请删改）';
+      sendBtn.disabled=true;
+    }else if(over){
+      sendBtn.textContent='超过 4096 B 上限';
+      sendBtn.disabled=true;
+    }else if(busy){
+      sendBtn.textContent='请看下方硬件状态条';
+      sendBtn.disabled=true;
+    }else{
+      sendBtn.textContent='发送到电脑写字板';
+      sendBtn.disabled=!v.trim();
     }
-    blePill.className=pCls;
-    bleLabel.textContent=pTxt;
 
-    // 底部拇指操作区切换
-    dockRaw.hidden=dockOut.hidden=dockHw.hidden=true;
+    // 同步对话框内所有「发送到电脑」按钮
+    chatMessages.forEach(m=>{
+      if(m._sendBtnEl)m._sendBtnEl.disabled=busy||submitting;
+    });
+
+    // 共享硬件等待条（AI 对话与直传均可看到）
     if(bleReady&&busy){
       dockHw.hidden=false;
-      cancelBtn.hidden=devState==='typing';
       if(devState==='pending'){
         hwBar.className='hw-bar';
         hwTxt.textContent='黄灯 · 长按正面键至紫灯'+(devTtl>0?' ('+devTtl+'s)':'');
@@ -618,40 +856,29 @@ if(isBrowser){
         hwBar.className='hw-bar typing';
         hwTxt.textContent='蓝灯 · 正在输入写字板（按住正面键急停）';
       }
-    }else if(!isOut){
-      dockRaw.hidden=false;
-      if(aiRunning){
-        aiBtn.textContent='停止生成';
-        aiBtn.className='cta stop';
-        aiBtn.disabled=false;
-      }else{
-        aiBtn.textContent='优化整理';
-        aiBtn.className='cta';
-        aiBtn.disabled=false;
-      }
     }else{
-      dockOut.hidden=false;
-      reAiBtn.hidden=isDirect;
-      reAiBtn.disabled=aiRunning;
-      const outBytes=new TextEncoder().encode(outEl.value).length;
-      const outBad=BAD_CHARS.test(outEl.value)||outBytes>4096;
-      if(!bleReady){
-        sendBtn.textContent='连接蓝牙后发送';
-        sendBtn.disabled=false;
-      }else if(submitting){
-        sendBtn.textContent='正在发送…';
-        sendBtn.disabled=true;
-      }else if(outBad){
-        sendBtn.textContent=outBytes>4096?'超出 4096 字节上限':'含不支持的字符';
-        sendBtn.disabled=true;
-      }else{
-        sendBtn.textContent='发送到 MedKey（'+(speedMode===1?'标准':'稳妥')+'）';
-        sendBtn.disabled=!outEl.value.trim();
-      }
+      dockHw.hidden=true;
+    }
+
+    // 顶栏蓝牙胶囊
+    sp0.className='sp-card'+(speedMode===0?' on':'');
+    sp1.className='sp-card'+(speedMode===1?' on':'');
+    bleSheetBtn.textContent=bleReady?'断开 MedKey 蓝牙':'连接 MedKey 蓝牙';
+    if(!bleReady){
+      blePill.className='ble-pill';bleLabel.textContent='蓝牙未连';
+    }else if(bleErrMsg){
+      blePill.className='ble-pill err';bleLabel.textContent='硬件报错';
+    }else{
+      blePill.className='ble-pill '+devState;
+      const map={idle:'蓝牙已连',pending:'黄灯待按',confirmed:'紫灯松手',typing:'蓝灯输入中',done:'输入完成',aborted:'已急停',canceled:'已取消',err:'硬件报错'};
+      bleLabel.textContent=map[devState]||'蓝牙已连';
     }
   }
 
-  // 蓝牙收发
+  tabChat.onclick=()=>{workMode='chat';updateUI();};
+  tabDir.onclick=()=>{workMode='direct';updateUI();outEl.focus();};
+
+  // Web Bluetooth
   async function bleWriteFrame(frame){
     const run=async()=>{
       if(!bleRx)throw new Error('蓝牙未连接');
@@ -728,20 +955,36 @@ if(isBrowser){
     }
   }
 
-  blePill.onclick=()=>{if(bleReady)openCfg();else connectBle();};
-  bleSheetBtn.onclick=async()=>{el('cfgSheet').hidden=true;await connectBle();};
-
-  sendBtn.onclick=async()=>{
-    if(!bleReady){await connectBle();return;}
-    if(sendBtn.disabled)return;
-    const pay=new TextEncoder().encode(outEl.value);
+  async function sendTextToBoard(rawText){
+    const cleaned=cleanPlainText(rawText);
+    if(!cleaned){showToast('发送内容为空。','warn');return;}
+    if(BAD_CHARS.test(cleaned)){
+      outEl.value=cleaned;workMode='direct';updateUI();
+      showToast('内容含有表情符号或非法控制符，已转入「直传」框，删改后即可发送。','warn');
+      return;
+    }
+    const pay=new TextEncoder().encode(cleaned);
+    if(pay.length>4096){
+      outEl.value=cleaned;workMode='direct';updateUI();
+      showToast('内容超过 4096 B，已填入「直传」框，请分段发送。','warn');
+      return;
+    }
+    if(!bleReady){
+      const ok=await connectBle();
+      if(!ok)return;
+    }
+    if(isHwBusy(devState)||submitting)return;
     bleErrMsg='';submitting=true;showToast('');updateUI();
     try{
       await bleWriteFrame(buildMk2(1,pay));
       devState='pending';devTtl=30;
     }catch{showToast('蓝牙发送中断，请确认板子通电后重试。','err');}
     finally{submitting=false;updateUI();}
-  };
+  }
+
+  blePill.onclick=()=>{if(bleReady)openCfg();else connectBle();};
+  bleSheetBtn.onclick=async()=>{el('cfgSheet').hidden=true;await connectBle();};
+  sendBtn.onclick=()=>{if(!bleReady){connectBle();return;}if(!sendBtn.disabled)sendTextToBoard(outEl.value);};
 
   cancelBtn.onclick=async()=>{
     if(!bleReady)return;
@@ -757,35 +1000,256 @@ if(isBrowser){
   sp0.onclick=()=>setSpeed(0);
   sp1.onclick=()=>setSpeed(1);
 
-  // DeepSeek 流式整理
-  async function runClinicalAi(){
+  // 图片压缩与文本读取
+  function readFileAsDataUrl(file){
+    return new Promise((res,rej)=>{
+      const fr=new FileReader();
+      fr.onload=()=>res(fr.result);
+      fr.onerror=()=>rej(new Error('读取图片失败'));
+      fr.readAsDataURL(file);
+    });
+  }
+  function readFileAsText(file){
+    return new Promise((res,rej)=>{
+      const fr=new FileReader();
+      fr.onload=()=>res(String(fr.result||''));
+      fr.onerror=()=>rej(new Error('读取文本失败'));
+      fr.readAsText(file);
+    });
+  }
+  async function compressImageFile(file){
+    let bmp=null;
+    try{
+      if(typeof createImageBitmap==='function')bmp=await createImageBitmap(file);
+    }catch{}
+    if(!bmp){
+      try{
+        const url=URL.createObjectURL(file);
+        bmp=await new Promise((res,rej)=>{
+          const im=new Image();
+          im.onload=()=>{URL.revokeObjectURL(url);res(im);};
+          im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('decode'));};
+          im.src=url;
+        });
+      }catch{
+        if(file.size<=10*1024*1024&&/^image\/(jpeg|png|webp|gif)$/i.test(file.type)){
+          return await readFileAsDataUrl(file);
+        }
+        throw new Error('图片格式暂无法解析，请改拍普通照片或使用 JPG/PNG。');
+      }
+    }
+    const maxDim=2048;
+    let w=bmp.width,h=bmp.height;
+    if(w>maxDim||h>maxDim){
+      const scale=Math.min(maxDim/w,maxDim/h);
+      w=Math.max(1,Math.round(w*scale));
+      h=Math.max(1,Math.round(h*scale));
+    }
+    const cv=document.createElement('canvas');
+    cv.width=w;cv.height=h;
+    const ctx=cv.getContext('2d');
+    ctx.drawImage(bmp,0,0,w,h);
+    if(typeof bmp.close==='function')bmp.close();
+    return cv.toDataURL('image/jpeg',0.85);
+  }
+
+  async function addSelectedFiles(fileList){
+    const files=Array.from(fileList||[]);
+    if(!files.length)return;
+    for(const f of files){
+      const cls=classifyFile(f.name,f.type,f.size);
+      if(cls.kind==='unsupported'){
+        showToast('不支持的文件类型：'+f.name,'warn');
+        continue;
+      }
+      if(cls.kind==='image'){
+        if(pendingAtts.filter(x=>x.kind==='image').length>=6){
+          showToast('单条最多附加 6 张照片。','warn');
+          break;
+        }
+        try{
+          const dataUrl=await compressImageFile(f);
+          pendingAtts.push({id:Date.now()+Math.random(),kind:'image',name:f.name||'照片.jpg',size:f.size,dataUrl});
+        }catch(e){showToast(e.message||'图片处理失败','err');}
+      }else if(cls.kind==='local_text'){
+        if(pendingAtts.filter(x=>x.kind!=='image').length>=5){
+          showToast('单条最多附加 5 份文档。','warn');
+          break;
+        }
+        try{
+          const text=await readFileAsText(f);
+          pendingAtts.push({id:Date.now()+Math.random(),kind:'local_text',purpose:cls.purpose,name:f.name,size:f.size,text});
+        }catch(e){showToast(e.message||'文本读取失败','err');}
+      }else if(cls.kind==='upload'){
+        if(pendingAtts.filter(x=>x.kind!=='image').length>=5){
+          showToast('单条最多附加 5 份文档。','warn');
+          break;
+        }
+        pendingAtts.push({id:Date.now()+Math.random(),kind:'upload',purpose:cls.purpose,name:f.name,size:f.size,file:f});
+      }
+    }
+    renderAtts();updateUI();
+  }
+
+  async function uploadDocToDeepSeek(att,signal){
+    if(att.uploadedId)return{id:att.uploadedId,name:att.name,purpose:att.purpose};
+    const fd=new FormData();
+    // 严格先传 purpose 再传 file（官方文档要求）
+    fd.append('purpose',att.purpose);
+    fd.append('expires_after[anchor]','created_at');
+    fd.append('expires_after[seconds]','3600');
+    fd.append('file',att.file,att.name);
+    const resp=await fetch(resolveFilesEndpoint(apiCfg.baseUrl),{
+      method:'POST',
+      signal,
+      headers:{'Authorization':'Bearer '+apiCfg.apiKey.trim()},
+      body:fd
+    });
+    if(!resp.ok){
+      const errTxt=await resp.text();
+      throw new Error('文档上传失败 ('+att.name+' / HTTP '+resp.status+'): '+errTxt.slice(0,160));
+    }
+    const j=await resp.json();
+    if(!j||!j.id)throw new Error('文档上传返回缺少 file_id');
+    att.uploadedId=j.id;
+    return{id:j.id,name:att.name,purpose:att.purpose};
+  }
+
+  function snapshotHistory(){
+    if(!chatMessages.length)return;
+    const saved=chatMessages
+      .filter(m=>m.role==='user'||(m.done&&!m.isError&&m.text))
+      .map(m=>{
+        if(m.role==='user'){
+          const tagStr=[];
+          if(m.images&&m.images.length)tagStr.push('[图片×'+m.images.length+']');
+          if(m.docs&&m.docs.length)tagStr.push(...m.docs.map(d=>'📄 '+d));
+          return{
+            role:'user',
+            text:m.text||'',
+            docs:m.docs||[],
+            imgCount:(m.images||[]).length,
+            apiContent:(tagStr.length?tagStr.join(' ')+'\n':'')+(m.text||DEFAULT_MM_PROMPT)
+          };
+        }
+        return{role:'assistant',text:m.text,done:true,apiContent:m.text};
+      });
+    if(!saved.length)return;
+    const firstUser=saved.find(x=>x.role==='user');
+    const lastAsst=[...saved].reverse().find(x=>x.role==='assistant');
+    if(!lastAsst)return;
+    const now=new Date();
+    const tm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const preview=(firstUser&&firstUser.text)||lastAsst.text;
+    const entry={id:chatSessionId,time:tm,preview:preview.slice(0,90),messages:saved};
+    const idx=history.findIndex(h=>h.id===chatSessionId);
+    if(idx>=0)history.splice(idx,1);
+    history.unshift(entry);
+    if(history.length>10)history.pop();
+    saveHistoryList();
+  }
+  let chatSessionId=String(Date.now());
+
+  // 发送多轮对话到 DeepSeek
+  async function sendChat(){
     if(aiRunning){if(aiCtrl)aiCtrl.abort();return;}
-    const rawText=rawEl.value.trim();
-    if(!rawText){showToast('请先输入或语音听写病情草稿。','warn');rawEl.focus();return;}
+    const userText=chatInput.value.trim();
+    if(!userText&&!pendingAtts.length){
+      showToast('请输入内容，或拍照 / 添加照片与文档。','warn');
+      chatInput.focus();
+      return;
+    }
     if(!apiCfg.apiKey.trim()){
       openCfg();
       setTimeout(()=>el('apiKey').focus(),80);
       showToast('请先填入你自己的 DeepSeek API Key（仅存本机）。','warn');
       return;
     }
-    const hits=scanPhi(rawText);
-    if(hits.length){
-      phiMsg.textContent='检测到隐私标识（'+hits.map(x=>x.type+': '+x.val).join('；')+'），发送外部 API 前请先脱敏：';
-      phiBanner.hidden=false;
-      return;
+
+    const localTexts=pendingAtts.filter(a=>a.kind==='local_text').map(a=>({name:a.name,text:a.text}));
+    if(!phiBypass){
+      const scanTarget=userText+'\n'+localTexts.map(x=>x.text).join('\n');
+      const hits=scanPhi(scanTarget);
+      if(hits.length){
+        phiMsg.textContent='检测到隐私标识（'+hits.map(x=>x.type+': '+x.val).join('；')+'），发送云端前请先脱敏：';
+        phiBanner.hidden=false;
+        return;
+      }
     }
+    phiBypass=false;
     phiBanner.hidden=true;
+
+    const curAtts=pendingAtts.slice();
+    const hasUpload=curAtts.some(a=>a.kind==='upload');
+    const hasImgs=curAtts.some(a=>a.kind==='image');
+    const hasMultimodal=hasImgs||hasUpload||localTexts.length>0||chatMessages.some(m=>Array.isArray(m.apiContent));
+
     if(aiCtrl)aiCtrl.abort();
     aiCtrl=new AbortController();
-    aiRunning=true;hasGenerated=true;workMode='opt';view='out';
-    const userMsg='【原始文本 / 口述草稿】\n'+rawText;
-    const reqBody=Object.assign(resolveApiRequest(apiCfg),{
-      messages:[
-        {role:'system',content:surgeryPrompt+'\n\n'+SYSTEM_FORMAT_GUARD},
-        {role:'user',content:userMsg}
-      ]
+
+    const uploaded=[];
+    if(hasUpload){
+      uploadingFiles=true;updateUI();
+      try{
+        for(const att of curAtts){
+          if(att.kind==='upload')uploaded.push(await uploadDocToDeepSeek(att,aiCtrl.signal));
+        }
+      }catch(e){
+        uploadingFiles=false;aiCtrl=null;updateUI();
+        if(e&&e.name==='AbortError')showToast('已取消上传。','warn');
+        else showToast(e.message||'文档上传失败','err');
+        return;
+      }
+      uploadingFiles=false;
+    }
+
+    const imgUrls=curAtts.filter(a=>a.kind==='image').map(a=>a.dataUrl);
+    const docNames=curAtts.filter(a=>a.kind!=='image').map(a=>a.name);
+    const apiContent=buildUserContentParts(userText,uploaded,imgUrls,localTexts);
+    const displayText=userText||(imgUrls.length||docNames.length?'按默认外科规范识别并整理':'');
+
+    const userMsgObj={
+      role:'user',
+      text:displayText,
+      images:imgUrls,
+      docs:docNames,
+      apiContent
+    };
+    const auditSrc=[userText,...localTexts.map(x=>x.text)].filter(Boolean).join('\n');
+    const asstMsgObj={
+      role:'assistant',
+      text:'',
+      thinking:false,
+      auditText:auditSrc,
+      done:false,
+      isError:false
+    };
+
+    const reqCfg=resolveApiRequest(apiCfg,hasMultimodal);
+    if(reqCfg.autoSwitchedToFlash){
+      showToast('V4-Pro 不支持图片或文档，本轮已自动切换为 DeepSeek V4.1 Flash。','warn');
+    }else{
+      showToast('');
+    }
+
+    // 提交发送，清空输入框和附件槽
+    chatInput.value='';autoResizeChat();
+    pendingAtts=[];renderAtts();
+    chatMessages.push(userMsgObj);
+    const historyForApi=chatMessages
+      .filter(m=>!m.isError&&m.apiContent)
+      .map(m=>({role:m.role,content:m.apiContent}));
+    chatMessages.push(asstMsgObj);
+
+    aiRunning=true;
+    renderChat();
+    updateUI();
+
+    const reqBody=Object.assign(reqCfg,{
+      messages:[{role:'system',content:surgeryPrompt+'\n\n'+SYSTEM_FORMAT_GUARD},...historyForApi]
     });
-    let acc='';outEl.value='';showToast('');updateUI();
+
+    let acc='';
     try{
       const resp=await fetch(apiCfg.baseUrl.trim(),{
         method:'POST',
@@ -795,7 +1259,7 @@ if(isBrowser){
       });
       if(!resp.ok){
         const errBody=await resp.text();
-        throw new Error('HTTP '+resp.status+': '+errBody.slice(0,180));
+        throw new Error('HTTP '+resp.status+': '+errBody.slice(0,200));
       }
       const reader=resp.body.getReader(),dec=new TextDecoder();
       let sseBuf='';
@@ -812,78 +1276,143 @@ if(isBrowser){
           try{
             const j=JSON.parse(payload),deltaObj=j.choices?.[0]?.delta;
             if(!acc&&deltaObj?.reasoning_content){
-              outEl.placeholder='模型深度思考中，请稍候…';
+              asstMsgObj.thinking=true;
+              if(asstMsgObj._bodyEl){
+                asstMsgObj._bodyEl.className='msg-a-body thinking';
+                asstMsgObj._bodyEl.textContent='模型深度思考中，请稍候…';
+              }
             }
             const delta=deltaObj?.content||'';
             if(delta){
               acc+=delta;
-              outEl.value=cleanAiOutput(acc);
-              updateUI();
+              const cleaned=cleanAiOutput(acc);
+              asstMsgObj.text=cleaned;
+              if(asstMsgObj._bodyEl){
+                asstMsgObj._bodyEl.className='msg-a-body';
+                asstMsgObj._bodyEl.textContent=cleaned;
+              }
+              scrollChatBottom();
             }
           }catch{}
         }
       }
       const finalText=cleanAiOutput(acc);
-      outEl.value=finalText;
-      if(finalText){
-        const now=new Date();
-        const tm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-        history.unshift({mode:'外科优化',time:tm,raw:rawText,out:finalText});
-        if(history.length>10)history.pop();
-        saveHistory();
+      asstMsgObj.text=finalText;
+      asstMsgObj.apiContent=finalText;
+      asstMsgObj.done=true;
+      if(!finalText){
+        asstMsgObj.isError=true;
+        asstMsgObj.text='模型未返回正文内容。';
       }
+      snapshotHistory();
     }catch(e){
-      if(e&&e.name==='AbortError')showToast('已停止生成。','warn');
-      else showToast('DeepSeek 调用失败：'+(e.message||e),'err');
+      if(e&&e.name==='AbortError'){
+        const partial=cleanAiOutput(acc);
+        if(partial){
+          asstMsgObj.text=partial;
+          asstMsgObj.apiContent=partial;
+          asstMsgObj.done=true;
+          snapshotHistory();
+        }else{
+          asstMsgObj.isError=true;
+          asstMsgObj.text='已停止生成。';
+          asstMsgObj.done=true;
+        }
+      }else{
+        asstMsgObj.isError=true;
+        asstMsgObj.text='调用失败：'+(e.message||e);
+        asstMsgObj.done=true;
+      }
     }finally{
-      aiCtrl=null;aiRunning=false;updateUI();
+      aiCtrl=null;aiRunning=false;
+      renderChat();updateUI();
     }
   }
 
-  aiBtn.onclick=()=>runClinicalAi();
-  reAiBtn.onclick=()=>{view='raw';updateUI();rawEl.focus();};
-
+  chatSendBtn.onclick=sendChat;
   el('phiRedactBtn').onclick=()=>{
-    rawEl.value=redactPhi(rawEl.value);
+    chatInput.value=redactPhi(chatInput.value);
+    autoResizeChat();
+    pendingAtts.forEach(a=>{if(a.kind==='local_text')a.text=redactPhi(a.text);});
+    phiBypass=true;
     phiBanner.hidden=true;
-    runClinicalAi();
+    sendChat();
   };
   el('phiCancelBtn').onclick=()=>{phiBanner.hidden=true;};
 
-  segRaw.onclick=()=>{view='raw';updateUI();rawEl.focus();};
-  segOut.onclick=()=>{view='out';updateUI();outEl.focus();};
-  clearBtn.onclick=()=>{
-    if(view==='out'||workMode==='direct'){outEl.value='';bleErrMsg='';}
-    else{rawEl.value='';phiBanner.hidden=true;}
-    showToast('');updateUI();activeEditor().focus();
+  el('camBtn').onclick=()=>{camIn.value='';camIn.click();};
+  el('imgBtn').onclick=()=>{imgIn.value='';imgIn.click();};
+  el('docBtn').onclick=()=>{docIn.value='';docIn.click();};
+  camIn.onchange=e=>addSelectedFiles(e.target.files);
+  imgIn.onchange=e=>addSelectedFiles(e.target.files);
+  docIn.onchange=e=>addSelectedFiles(e.target.files);
+
+  chatInput.addEventListener('input',()=>{phiBanner.hidden=true;autoResizeChat();});
+  chatInput.addEventListener('paste',e=>{
+    const items=e.clipboardData&&e.clipboardData.items;
+    if(!items)return;
+    const files=[];
+    for(const it of items){
+      if(it.kind==='file'){const f=it.getAsFile();if(f)files.push(f);}
+    }
+    if(files.length){e.preventDefault();addSelectedFiles(files);}
+  });
+
+  document.querySelectorAll('.ex-chip').forEach(b=>b.addEventListener('click',()=>{
+    chatInput.value=b.textContent;
+    autoResizeChat();
+    chatInput.focus();
+  }));
+
+  newChatBtn.onclick=()=>{
+    if(aiRunning&&aiCtrl)aiCtrl.abort();
+    chatMessages=[];
+    chatSessionId=String(Date.now());
+    pendingAtts=[];
+    renderAtts();
+    renderChat();
+    updateUI();
+    chatInput.focus();
   };
+
+  // 直传编辑器事件
+  clearBtn.onclick=()=>{outEl.value='';bleErrMsg='';showToast('');updateUI();outEl.focus();};
   copyBtn.onclick=async()=>{
     if(!outEl.value)return;
-    try{await navigator.clipboard.writeText(outEl.value);showToast('已复制成稿到手机剪贴板。','ok');}catch{}
+    try{await navigator.clipboard.writeText(outEl.value);showToast('已复制到手机剪贴板。','ok');}catch{}
   };
   el('toastClose').onclick=()=>{toast.hidden=true;};
-
   symToggle.onclick=()=>{
     symBar.hidden=!symBar.hidden;
     symToggle.className='chip-btn'+(symBar.hidden?'':' on');
   };
-  document.querySelectorAll('#symBar .sym').forEach(b=>b.addEventListener('click',()=>insertAtCursor(b.textContent)));
-
-  rawEl.oninput=()=>{phiBanner.hidden=true;updateUI();};
+  document.querySelectorAll('#symBar .sym').forEach(b=>b.addEventListener('click',()=>insertAtDirectCursor(b.textContent)));
   outEl.oninput=()=>{bleErrMsg='';updateUI();};
 
   // 历史抽屉
   function renderHistSheet(){
     const body=el('histBody');body.innerHTML='';
-    if(!history.length){body.innerHTML='<p class="note">暂无整理记录。</p>';return;}
+    if(!history.length){body.innerHTML='<p class="note">暂无对话记录。</p>';return;}
     history.forEach(item=>{
       const card=document.createElement('div');card.className='hist-item';
-      const m=document.createElement('div');m.className='hist-meta';m.textContent=item.mode+' · '+item.time;
-      const p=document.createElement('div');p.className='hist-txt';p.textContent=item.out;
+      const m=document.createElement('div');m.className='hist-meta';
+      m.textContent=item.time+' · '+Math.ceil((item.messages||[]).length/2)+' 轮对话';
+      const p=document.createElement('div');p.className='hist-txt';p.textContent=item.preview||'';
       card.append(m,p);
       card.onclick=()=>{
-        rawEl.value=item.raw;outEl.value=item.out;hasGenerated=true;
-        workMode='opt';view='out';el('histSheet').hidden=true;updateUI();
+        chatSessionId=item.id||String(Date.now());
+        chatMessages=(item.messages||[]).map(x=>({
+          role:x.role,
+          text:x.text,
+          docs:x.docs||[],
+          images:[],
+          apiContent:x.apiContent||x.text,
+          done:x.role==='assistant',
+          isError:false
+        }));
+        workMode='chat';
+        el('histSheet').hidden=true;
+        renderChat();updateUI();
       };
       body.appendChild(card);
     });
@@ -891,7 +1420,7 @@ if(isBrowser){
   el('histBtn').onclick=()=>{renderHistSheet();el('histSheet').hidden=false;};
   el('histClose').onclick=()=>{el('histSheet').hidden=true;};
   el('histSheet').onclick=e=>{if(e.target===el('histSheet'))el('histSheet').hidden=true;};
-  el('histClearBtn').onclick=()=>{history=[];saveHistory();renderHistSheet();};
+  el('histClearBtn').onclick=()=>{history=[];saveHistoryList();renderHistSheet();};
 
   // 设置抽屉
   function syncModelSel(){
@@ -931,6 +1460,7 @@ if(isBrowser){
     showToast('设置已保存（仅存本机浏览器）。','ok');
   };
 
+  renderChat();
   updateUI();
   if('serviceWorker' in navigator && location.protocol!=='file:'){
     navigator.serviceWorker.register('./sw.js').catch(()=>{});
