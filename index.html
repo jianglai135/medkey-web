@@ -237,7 +237,7 @@ textarea.main-ta::placeholder{color:var(--hint)}
         <div class="empty-mark" aria-hidden="true">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8"/></svg>
         </div>
-        <h2 class="empty-title">有什么可以帮你？</h2>
+        <h2 class="empty-title" id="emptyTitle">早晨好，Jaxon</h2>
       </div>
       <div class="chat-list" id="chatList"></div>
     </div>
@@ -573,6 +573,17 @@ function buildUserContentParts(userText,uploadedFiles,imageDataUrls,localTexts){
   return parts;
 }
 
+function getTimeGreeting(hour=new Date().getHours()){
+  const h=Number(hour);
+  if(h>=5&&h<9)return '早晨好，Jaxon';
+  if(h>=9&&h<12)return '上午好，Jaxon';
+  if(h>=12&&h<14)return '中午好，Jaxon';
+  if(h>=14&&h<18)return '下午好，Jaxon';
+  if(h>=18&&h<22)return '晚上好，Jaxon';
+  if(h>=22&&h<=23)return '夜猫子上线，Jaxon';
+  return '还在忙吗，夜猫子 Jaxon';
+}
+
 const isBrowser=typeof window!=='undefined'&&typeof document!=='undefined'&&typeof document.querySelectorAll==='function';
 
 if(isBrowser){
@@ -580,7 +591,7 @@ if(isBrowser){
   const blePill=el('blePill'),bleLabel=el('bleLabel'),newChatBtn=el('newChatBtn');
   const tabChat=el('tabChat'),tabDir=el('tabDir');
   const chatPane=el('chatPane'),directPane=el('directPane');
-  const chatScroll=el('chatScroll'),chatEmpty=el('chatEmpty'),chatList=el('chatList');
+  const chatScroll=el('chatScroll'),chatEmpty=el('chatEmpty'),emptyTitle=el('emptyTitle'),chatList=el('chatList');
   const phiBanner=el('phiBanner'),phiMsg=el('phiMsg');
   const attWrap=el('attWrap'),attStrip=el('attStrip');
   const chatInput=el('chatInput'),chatSendBtn=el('chatSendBtn'),effortBtn=el('effortBtn');
@@ -724,8 +735,13 @@ if(isBrowser){
   const ICON_STOP='<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>';
   const ICON_WAIT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9" opacity=".35"/><path d="M12 3a9 9 0 0 1 9 9" stroke-linecap="round"/></svg>';
 
+  function updateGreeting(){
+    if(emptyTitle)emptyTitle.textContent=getTimeGreeting();
+  }
+
   function renderChat(forceScroll=false){
     chatEmpty.hidden=chatMessages.length>0;
+    if(chatMessages.length===0)updateGreeting();
     chatList.innerHTML='';
     chatMessages.forEach((msg,idx)=>{
       if(msg.role==='user'){
@@ -1559,8 +1575,10 @@ if(isBrowser){
     showToast('设置已保存（仅存本机浏览器）。','ok');
   };
 
+  updateGreeting();
   renderChat();
   updateUI();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateGreeting();});
   if('serviceWorker' in navigator && location.protocol!=='file:'){
     navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
