@@ -1,11 +1,11 @@
 {
-  "name": "MedKey 外科临床文书工作台",
+  "name": "MedKey 外科文书工作站",
   "short_name": "MedKey",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6f8",
-  "theme_color": "#0f5c52",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
   "icons": [
     {
       "src": "./icon.svg",

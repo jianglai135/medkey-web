@@ -3,294 +3,368 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f5c52">
+<meta name="theme-color" content="#FAF9F5">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>MedKey · 外科临床文书工作台</title>
+<title>MedKey</title>
 <style>
 :root{
-  --bg:#f3f6f8;--card:#ffffff;--line:#dde5ea;--text:#122936;--muted:#5a6e7c;
-  --accent:#0f5c52;--accent-hover:#0c4d44;--accent-soft:#eaf3f1;
-  --warn-bg:#fef6e7;--warn-fg:#8a530a;--warn-bd:#f4ddba;
-  --ok-bg:#eaf7f0;--ok-fg:#0d6840;--ok-bd:#bbe3cd;
-  --err-bg:#fdf0f0;--err-fg:#9f2424;--err-bd:#f1c8c8;
-  --busy-bg:#edf4fd;--busy-fg:#19518f;--busy-bd:#c7ddf7;
-  --purp-bg:#f4effb;--purp-fg:#5b2d90;--purp-bd:#dccbf5;
+  --bg:#FAF9F5;--card:#FFFFFF;--sand:#F0EEE6;--sand-deep:#E6E3D8;
+  --text:#141413;--muted:#6E6B63;--hint:#A5A298;
+  --accent:#D97757;--accent-press:#C26142;--accent-soft:#FBF1EC;--accent-bd:#F0D4C6;
+  --ok-bg:#EDF5F0;--ok-fg:#1F6142;--ok-bd:#CBE2D3;
+  --warn-bg:#FDF4E7;--warn-fg:#8B540E;--warn-bd:#F2DAB8;
+  --err-bg:#FCEEED;--err-fg:#A82C26;--err-bd:#F1CCC8;
+  --busy-bg:#EDF3FA;--busy-fg:#20548A;--busy-bd:#C9DCF1;
+  --purp-bg:#F3EEF9;--purp-fg:#5D328D;--purp-bd:#DDD0EE;
+  --serif:Georgia,"Songti SC","Noto Serif SC",serif;
+  --sans:system-ui,-apple-system,"MiSans","PingFang SC","Noto Sans SC",sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:12px 14px 36px}
-.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 2px 8px rgba(15,92,82,.2)}
-.title{font-size:17px;font-weight:700;letter-spacing:-.2px;line-height:1.15}
-.sub{font-size:12px;color:var(--muted)}
-.hdr-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--muted);white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:#6b7d87;flex:0 0 auto}
-.pill.idle .dot{background:#1d7a4c}
-.pill.pending{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
-.pill.pending .dot{background:#d98218;animation:pulse 1.2s infinite}
-.pill.confirmed{background:var(--purp-bg);color:var(--purp-fg);border-color:var(--purp-bd)}
-.pill.confirmed .dot{background:#7c3aed}
-.pill.typing{background:var(--busy-bg);color:var(--busy-fg);border-color:var(--busy-bd)}
-.pill.typing .dot{background:#2563eb;animation:pulse 1s infinite}
-.pill.done{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
-.pill.done .dot{background:#16a34a}
-.pill.err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
-.pill.err .dot{background:#dc2626}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background-color .12s,border-color .12s}
-.btn:hover:not(:disabled){background:#f7fafb;border-color:#c6d3dc}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover:not(:disabled){background:var(--accent-hover)}
-.btn.soft{background:var(--accent-soft);border-color:#c9dfdc;color:var(--accent)}
-.btn.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-fg)}
-.btn.danger{background:var(--err-bg);border-color:var(--err-bd);color:var(--err-fg)}
-.grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
-@media(min-width:920px){.grid{grid-template-columns:1fr 1fr;gap:16px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 1px 3px rgba(15,35,45,.04)}
-.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.sec-title{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:6px}
-.badge{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef3f6;color:var(--muted)}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:1px solid #dce5ea;background:#f7fafb;color:#274250;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
-.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
-textarea{width:100%;min-height:178px;border:1px solid #d4dfe5;border-radius:12px;padding:12px;font-family:inherit;font-size:16px;line-height:1.65;color:var(--text);background:#fbfcfd;resize:vertical;transition:border-color .15s,box-shadow .15s}
-textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(15,92,82,.11)}
-textarea::placeholder{color:#92a3ad}
-.phi-box{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--err-bd);background:var(--err-bg);color:var(--err-fg);font-size:13px;display:flex;flex-direction:column;gap:8px}
-.phi-box[hidden]{display:none}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.row.between{justify-content:space-between}
-.grow{flex:1 1 auto}
-.full-btn{width:100%;height:44px;font-size:15px}
-.audit{margin-top:8px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:#f7f9fa;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
-.audit.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
-.audit.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-fg)}
-.audit.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err-fg)}
-.gap-card{margin-top:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg);font-size:13px}
-.gap-card[hidden]{display:none}
-.gap-list{margin:4px 0 8px;padding-left:18px}
-.gap-list li{margin:2px 0}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;border:1px solid #dce5ea;background:#f3f7f9;color:#17323f;border-radius:999px;padding:4px 10px;font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap}
-.chip:active{background:#dfeceb;border-color:#9cc2bc}
-.chip.sym{font-size:14px;padding:5px 11px}
-.chip .del{margin-left:5px;color:var(--err-fg);font-weight:700}
-.follow-row{display:flex;gap:6px;margin-top:8px}
-.follow-row input{flex:1 1 auto;min-width:0;border:1px solid #d4dfe5;border-radius:9px;padding:8px 10px;font-size:15px;font-family:inherit;background:#fff;color:var(--text)}
-.follow-row input:focus{outline:none;border-color:var(--accent)}
-.meter{height:4px;background:#e8eef2;border-radius:999px;overflow:hidden;margin:10px 0 6px}
-.meter-fill{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .12s,background-color .15s}
-.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
-.speedseg{display:inline-flex;background:#eef3f6;border:1px solid #dce5ea;border-radius:8px;padding:2px;gap:2px}
-.sp{border:0;background:transparent;color:var(--muted);font-size:12px;font-family:inherit;padding:3px 9px;border-radius:6px;cursor:pointer}
-.sp.on{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 2px rgba(15,35,45,.08)}
-.sp:disabled{opacity:.55;cursor:not-allowed}
-.status{margin-top:10px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:#f7f9fa;font-size:13.5px;line-height:1.5;color:var(--muted);display:flex;flex-direction:column;gap:8px}
-.status.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
-.status.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
-.status.purp{background:var(--purp-bg);color:var(--purp-fg);border-color:var(--purp-bd)}
-.status.busy{background:var(--busy-bg);color:var(--busy-fg);border-color:var(--busy-bd)}
-.status.err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
-.link-btn{background:none;border:0;padding:4px 7px;margin:0;color:var(--muted);font-size:12.5px;font-family:inherit;border-radius:7px;cursor:pointer}
-.link-btn:hover{background:#eef3f6;color:var(--text)}
-.hist{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
-.hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:9px;background:#f7fafb;margin-top:6px;font-size:12.5px;cursor:pointer;border:1px solid transparent}
-.hist-item:hover{border-color:#c9d8e0;background:#fff}
-.hist-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);flex:1 1 auto}
-.hist-meta{color:var(--muted);flex:0 0 auto;font-size:11.5px}
-.modal-bg{position:fixed;inset:0;background:rgba(15,30,40,.42);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
-.modal-bg[hidden]{display:none}
-.modal{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--line);box-shadow:0 12px 32px rgba(10,25,35,.18)}
-.fld{margin-bottom:11px}
-.fld label{display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;color:var(--text)}
-.fld input,.fld select,.fld textarea{width:100%;border:1px solid #d4dfe5;border-radius:9px;padding:8px 10px;font-size:14px;font-family:inherit;background:#fbfcfd;color:var(--text)}
-.fld textarea{min-height:96px;line-height:1.5}
-.note{font-size:12px;color:var(--muted);line-height:1.5}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+.app{max-width:520px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:0 14px}
+
+/* 极简顶栏 */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(250,249,245,.92);backdrop-filter:blur(10px);height:54px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#FAF9F5;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.brand-name{font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:-.2px;color:var(--text)}
+.hdr-right{display:flex;align-items:center;gap:6px}
+.ble-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--sand-deep);background:var(--card);color:var(--muted);font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.ble-pill:active{background:var(--sand)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--hint);flex:0 0 auto}
+.ble-pill.idle{color:var(--text);border-color:var(--sand-deep)}
+.ble-pill.idle .dot{background:#237A4B}
+.ble-pill.pending{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+.ble-pill.pending .dot{background:#D98218;animation:pulse 1.2s infinite}
+.ble-pill.confirmed{background:var(--purp-bg);color:var(--purp-fg);border-color:var(--purp-bd)}
+.ble-pill.confirmed .dot{background:#7C3AED}
+.ble-pill.typing{background:var(--busy-bg);color:var(--busy-fg);border-color:var(--busy-bd)}
+.ble-pill.typing .dot{background:#2563EB;animation:pulse 1s infinite}
+.ble-pill.done{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
+.ble-pill.done .dot{background:#16A34A}
+.ble-pill.err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
+.ble-pill.err .dot{background:#DC2626}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.icon-btn{width:34px;height:34px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.icon-btn:active{background:var(--sand);color:var(--text)}
+
+/* 单行模式胶囊 */
+.modes{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.modes::-webkit-scrollbar{display:none}
+.mode{flex:0 0 auto;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--sand-deep);background:transparent;color:var(--muted);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap}
+.mode.on{background:var(--text);border-color:var(--text);color:#FAF9F5;font-weight:600}
+
+/* 单一主编辑卡片 */
+.stage{flex:1 1 auto;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--sand-deep);border-radius:20px;box-shadow:0 2px 10px rgba(20,20,19,.03);overflow:hidden;min-height:280px}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 6px;min-height:42px}
+.seg{display:inline-flex;background:var(--sand);border-radius:999px;padding:2px;gap:2px}
+.seg[hidden]{display:none}
+.seg-btn{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;font-family:inherit;padding:4px 12px;border-radius:999px;cursor:pointer}
+.seg-btn.on{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(20,20,19,.08)}
+.direct-tag{font-size:12.5px;font-weight:600;color:var(--muted)}
+.direct-tag[hidden]{display:none}
+.top-tools{display:flex;align-items:center;gap:4px;margin-left:auto}
+.txt-btn{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-family:inherit;padding:5px 8px;border-radius:8px;cursor:pointer}
+.txt-btn:active{background:var(--sand);color:var(--text)}
+.txt-btn[hidden]{display:none}
+
+/* 隐私脱敏提醒 / 临床核对 / 缺项折叠 */
+.banner{margin:0 14px 8px;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.45;border:1px solid var(--sand-deep);background:var(--sand);color:var(--muted)}
+.banner[hidden]{display:none}
+.banner.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
+.banner.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-fg)}
+.banner.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err-fg)}
+.banner-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mini-btn{border:1px solid currentColor;background:rgba(255,255,255,.75);color:inherit;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
+
+.gaps{margin:0 14px 8px;border-radius:12px;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg);font-size:12.5px}
+.gaps[hidden]{display:none}
+.gaps summary{padding:8px 11px;cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.gaps summary::-webkit-details-marker{display:none}
+.gaps-body{padding:0 11px 10px}
+.gaps-list{margin:2px 0 8px;padding-left:16px}
+.gaps-list li{margin:2px 0}
+.qchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.qchips::-webkit-scrollbar{display:none}
+.qchip{flex:0 0 auto;border:1px solid var(--warn-bd);background:rgba(255,255,255,.8);color:var(--warn-fg);border-radius:999px;padding:4px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+.follow{display:flex;gap:6px}
+.follow input{flex:1 1 auto;min-width:0;border:1px solid var(--warn-bd);border-radius:10px;padding:7px 10px;font-size:14px;font-family:inherit;background:#fff;color:var(--text)}
+.follow input:focus{outline:none;border-color:var(--accent)}
+.follow button{border:0;border-radius:10px;background:var(--accent);color:#fff;padding:0 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.follow button:disabled{opacity:.55}
+
+/* 主输入框 */
+.editor-wrap{flex:1 1 auto;display:flex;flex-direction:column;padding:0 14px}
+textarea.main-ta{width:100%;flex:1 1 auto;min-height:190px;border:0;padding:4px 0 10px;font-family:inherit;font-size:16px;line-height:1.72;color:var(--text);background:transparent;resize:none}
+textarea.main-ta:focus{outline:none}
+textarea.main-ta::placeholder{color:var(--hint)}
+textarea.main-ta[hidden]{display:none}
+
+/* 医学符号弹条 + 卡片底边微栏 */
+.syms{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-top:1px solid var(--sand);background:#FCFBF8;scrollbar-width:none}
+.syms::-webkit-scrollbar{display:none}
+.syms[hidden]{display:none}
+.sym{flex:0 0 auto;min-width:34px;height:32px;border:1px solid var(--sand-deep);background:var(--card);color:var(--text);border-radius:10px;font-size:15px;font-family:inherit;cursor:pointer}
+.sym:active{background:var(--accent-soft);border-color:var(--accent-bd);color:var(--accent)}
+
+.stage-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--sand);position:relative}
+.foot-left{display:flex;align-items:center;gap:6px}
+.chip-btn{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--sand-deep);background:var(--bg);color:var(--muted);font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer}
+.chip-btn.on{background:var(--accent-soft);border-color:var(--accent-bd);color:var(--accent);font-weight:600}
+.count{font-size:12px;color:var(--hint);font-variant-numeric:tabular-nums}
+.count.bad{color:var(--err-fg);font-weight:600}
+.meter{position:absolute;left:0;right:0;bottom:0;height:2px;background:transparent}
+.meter-fill{height:100%;width:0;background:var(--accent);transition:width .12s,background-color .15s}
+
+/* 轻柔提示条 */
+.toast{margin-top:8px;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.45;border:1px solid var(--sand-deep);background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.toast[hidden]{display:none}
+.toast.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
+.toast.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err-fg)}
+.toast.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-fg)}
+
+/* 底部单手拇指操作区 */
+.dock{position:sticky;bottom:0;z-index:15;background:linear-gradient(to bottom,rgba(250,249,245,0),var(--bg) 18%);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.dock-row{display:flex;gap:8px;align-items:center}
+.dock-row[hidden]{display:none}
+.cta{flex:1 1 auto;height:48px;border:0;border-radius:14px;background:var(--accent);color:#FAF9F5;font-size:15.5px;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(217,119,87,.22);transition:background-color .12s,transform .08s}
+.cta:active:not(:disabled){background:var(--accent-press);transform:scale(.99)}
+.cta:disabled{background:#C8C4B8;box-shadow:none;cursor:not-allowed}
+.cta.stop{background:var(--sand);color:var(--text);box-shadow:none;border:1px solid var(--sand-deep)}
+.sub-cta{height:48px;padding:0 15px;border-radius:14px;border:1px solid var(--sand-deep);background:var(--card);color:var(--text);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.sub-cta:active:not(:disabled){background:var(--sand)}
+.sub-cta:disabled{opacity:.45}
+
+.hw-bar{width:100%;min-height:48px;border-radius:14px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg)}
+.hw-bar.confirmed{border-color:var(--purp-bd);background:var(--purp-bg);color:var(--purp-fg)}
+.hw-bar.typing{border-color:var(--busy-bd);background:var(--busy-bg);color:var(--busy-fg)}
+.hw-cancel{height:34px;padding:0 13px;border-radius:10px;border:1px solid currentColor;background:rgba(255,255,255,.78);color:inherit;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;flex:0 0 auto}
+
+/* Android Bottom Sheet 底部抽屉 */
+.sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(20,20,19,.36);display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg[hidden]{display:none}
+.sheet{width:100%;max-width:520px;max-height:86dvh;background:var(--bg);border-radius:22px 22px 0 0;border-top:1px solid var(--sand-deep);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 28px rgba(20,20,19,.14)}
+.handle{width:38px;height:4px;border-radius:999px;background:var(--sand-deep);margin:10px auto 4px;flex:0 0 auto}
+.sheet-hd{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 12px;border-bottom:1px solid var(--sand-deep)}
+.sheet-title{font-family:var(--serif);font-size:17px;font-weight:700}
+.sheet-body{padding:14px 16px calc(20px + env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column;gap:12px}
+.fld label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--sand-deep);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;background:var(--card);color:var(--text)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--accent)}
+.fld textarea{min-height:110px;line-height:1.55}
+.sp-group{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sp-card{border:1px solid var(--sand-deep);background:var(--card);border-radius:12px;padding:10px;text-align:left;cursor:pointer;font-family:inherit}
+.sp-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.sp-card strong{display:block;font-size:14px;color:var(--text)}
+.sp-card span{font-size:12px;color:var(--muted)}
+.phrase-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--sand-deep);cursor:pointer}
+.phrase-item:active{background:var(--sand)}
+.phrase-txt{font-size:14px;color:var(--text);line-height:1.45;flex:1 1 auto}
+.hist-item{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--sand-deep);cursor:pointer}
+.hist-item:active{background:var(--sand)}
+.hist-meta{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.hist-txt{font-size:13.5px;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
   <header class="hdr">
     <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+      <div class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5"/></svg>
       </div>
-      <div>
-        <div class="title">MedKey · 外科临床文书工作台</div>
-        <div id="sub" class="sub">DeepSeek 临床规范整理 + BLE 蓝牙直传写字板</div>
-      </div>
+      <span class="brand-name">MedKey</span>
     </div>
-    <div class="hdr-actions">
-      <div id="pill" class="pill"><span class="dot"></span><span id="pt">蓝牙未连</span></div>
-      <button type="button" id="blebtn" class="btn primary">连接蓝牙</button>
-      <button type="button" id="cfgbtn" class="btn">API 与模板设置</button>
+    <div class="hdr-right">
+      <button type="button" id="blePill" class="ble-pill"><span class="dot"></span><span id="bleLabel">连蓝牙</span></button>
+      <button type="button" id="histBtn" class="icon-btn" aria-label="历史记录" title="历史记录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </button>
+      <button type="button" id="cfgBtn" class="icon-btn" aria-label="设置" title="API 与设置">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </div>
   </header>
 
-  <div class="grid">
-    <!-- 左栏：临床口述与规范化触发 -->
-    <section class="card">
-      <div class="sec-head">
-        <div class="sec-title">1. 原始病情口述 / 草稿 <span class="badge" id="modeBadge">外科现病史</span></div>
-        <button type="button" id="rawClear" class="link-btn">清空草稿</button>
+  <nav class="modes" id="modeBar" aria-label="文书模式"></nav>
+
+  <main class="stage">
+    <div class="stage-top">
+      <div class="seg" id="viewSeg" hidden>
+        <button type="button" id="segRaw" class="seg-btn on">草稿</button>
+        <button type="button" id="segOut" class="seg-btn">成稿</button>
       </div>
+      <span class="direct-tag" id="directTag" hidden>直接发送到写字板</span>
+      <div class="top-tools">
+        <button type="button" id="copyBtn" class="txt-btn" hidden>复制</button>
+        <button type="button" id="clearBtn" class="txt-btn">清空</button>
+      </div>
+    </div>
 
-      <div class="tabs" id="modeTabs" role="tablist" aria-label="文书类型"></div>
+    <div class="banner err" id="phiBanner" hidden>
+      <div id="phiMsg"></div>
+      <div class="banner-acts">
+        <button type="button" id="phiRedactBtn" class="mini-btn">脱敏并整理</button>
+        <button type="button" id="phiCancelBtn" class="mini-btn">取消</button>
+      </div>
+    </div>
 
-      <textarea id="raw" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="在这里输入或语音听写大白话病情描述…&#10;例：左小腿被车撞了3小时，肿得厉害不敢动，2小时前在外院拍片子说胫骨骨折，打了个石膏过来想住院手术。以前有高血压吃氨氯地平，青霉素过敏。"></textarea>
+    <div class="banner" id="auditBar" hidden></div>
 
-      <div id="phiBox" class="phi-box" hidden>
-        <div id="phiMsg">检测到可能包含患者身份标识信息：</div>
-        <div class="row" style="margin-top:0">
-          <button type="button" id="phiRedactBtn" class="btn danger">一键脱敏并继续整理</button>
-          <button type="button" id="phiCancelBtn" class="btn">取消，我自己删改</button>
+    <details class="gaps" id="gapBox" hidden>
+      <summary><span id="gapSummary">待补充项</span><span style="font-weight:400">展开补问</span></summary>
+      <div class="gaps-body">
+        <ul class="gaps-list" id="gapList"></ul>
+        <div class="qchips" id="quickChips">
+          <button type="button" class="qchip">+ 一般情况可</button>
+          <button type="button" class="qchip">+ 无发热寒战</button>
+          <button type="button" class="qchip">+ 无明显诱因</button>
+          <button type="button" class="qchip">+ 否认药物过敏史</button>
+          <button type="button" class="qchip">+ 否认手术外伤史</button>
+        </div>
+        <div class="follow">
+          <input type="text" id="followIn" placeholder="补充一句（自动按规范融合进成稿）">
+          <button type="button" id="followBtn">融合</button>
         </div>
       </div>
+    </details>
 
-      <div class="row">
-        <button type="button" id="aiBtn" class="btn primary grow full-btn">按外科规范整理（DeepSeek）</button>
-        <button type="button" id="stopAiBtn" class="btn warn" hidden>停止生成</button>
+    <div class="editor-wrap">
+      <textarea id="raw" class="main-ta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="输入或语音口述大白话病情…&#10;例如：左小腿被车撞了3小时，肿得厉害不敢动，2小时前外院拍片说胫骨骨折，打了个石膏过来想住院手术。以前高血压吃氨氯地平，青霉素过敏。"></textarea>
+      <textarea id="out" class="main-ta" hidden autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="整理后的规范病历文书（可直接点击修改，或粘贴任意要发给电脑的文本）。"></textarea>
+    </div>
+
+    <div class="syms" id="symBar" hidden aria-label="医学符号">
+      <button type="button" class="sym">±</button>
+      <button type="button" class="sym">μ</button>
+      <button type="button" class="sym">℃</button>
+      <button type="button" class="sym">≤</button>
+      <button type="button" class="sym">≥</button>
+      <button type="button" class="sym">×</button>
+      <button type="button" class="sym">–</button>
+      <button type="button" class="sym">°</button>
+      <button type="button" class="sym">α</button>
+      <button type="button" class="sym">β</button>
+      <button type="button" class="sym">→</button>
+      <button type="button" class="sym">、</button>
+    </div>
+
+    <div class="stage-foot">
+      <div class="foot-left">
+        <button type="button" id="symToggle" class="chip-btn">± 符号</button>
+        <button type="button" id="phraseOpen" class="chip-btn">常用短语</button>
       </div>
-      <div class="row between" style="margin-top:8px">
-        <span class="note" id="aiHint">API Key 仅存本机浏览器，不经过任何中转服务器。</span>
-        <button type="button" id="directBtn" class="btn soft">跳过 AI 直接填入右栏</button>
-      </div>
-
-      <div class="hist" id="histWrap" hidden>
-        <div class="row between" style="margin-top:0">
-          <span class="note" style="font-weight:600">最近记录（仅存本机）</span>
-          <button type="button" id="histClear" class="link-btn">清空历史</button>
-        </div>
-        <div id="histList"></div>
-      </div>
-    </section>
-
-    <!-- 右栏：规范成稿核对、补问与蓝牙直传 -->
-    <section class="card">
-      <div class="sec-head">
-        <div class="sec-title">2. 审阅成稿与蓝牙发送 <span class="badge" id="apiStateBadge">待整理</span></div>
-        <span style="display:flex;gap:6px;align-items:center">
-          <button type="button" id="copyBtn" class="link-btn">复制成稿</button>
-          <button type="button" id="outClear" class="link-btn">清空</button>
-        </span>
-      </div>
-
-      <div class="audit" id="auditBox">等待生成或手动编辑；发往医院电脑前请务必人工逐字核对左右侧与数值。</div>
-
-      <div class="gap-card" id="gapBox" hidden>
-        <strong>缺项提醒（AI 未擅自编造以下内容，请按需补问）：</strong>
-        <ul class="gap-list" id="gapList"></ul>
-        <div class="chips" id="quickChips">
-          <button type="button" class="chip">+ 一般情况可</button>
-          <button type="button" class="chip">+ 无发热寒战</button>
-          <button type="button" class="chip">+ 无明显诱因</button>
-          <button type="button" class="chip">+ 否认药物过敏史</button>
-          <button type="button" class="chip">+ 否认手术外伤史</button>
-        </div>
-        <div class="follow-row">
-          <input type="text" id="followIn" placeholder="补充说明（例如：2小时前外院X线提示左胫骨中段骨折）">
-          <button type="button" id="followBtn" class="btn soft">融合补全</button>
-        </div>
-      </div>
-
-      <div style="margin-top:10px">
-        <div class="row between" style="margin:0 0 5px">
-          <span class="note" style="font-weight:600">外科常用短语（仅存本机）</span>
-          <span style="display:flex;gap:6px">
-            <button type="button" id="addTplBtn" class="link-btn">+ 存当前</button>
-            <button type="button" id="mgTplBtn" class="link-btn">管理</button>
-          </span>
-        </div>
-        <div class="chips" id="phraseList"></div>
-      </div>
-
-      <textarea id="out" style="margin-top:8px" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="规范化后的文书会流式出现在这里（可随时直接点击编辑，也可以直接粘贴无需 AI 整理的文本）。"></textarea>
-
-      <div class="chips" id="symList" aria-label="医学符号" style="padding-top:8px">
-        <button type="button" class="chip sym">±</button>
-        <button type="button" class="chip sym">μ</button>
-        <button type="button" class="chip sym">℃</button>
-        <button type="button" class="chip sym">≤</button>
-        <button type="button" class="chip sym">≥</button>
-        <button type="button" class="chip sym">×</button>
-        <button type="button" class="chip sym">–</button>
-        <button type="button" class="chip sym">°</button>
-        <button type="button" class="chip sym">α</button>
-        <button type="button" class="chip sym">β</button>
-        <button type="button" class="chip sym">→</button>
-        <button type="button" class="chip sym">、</button>
-      </div>
-
+      <span class="count" id="cnt">0 字</span>
       <div class="meter"><div id="bar" class="meter-fill"></div></div>
-      <div class="meta">
-        <span id="cnt">0 字符 · 0 / 4096 字节</span>
-        <span class="speedseg" role="group" aria-label="打字速度">
-          <button type="button" id="sp0" class="sp on">稳妥</button>
-          <button type="button" id="sp1" class="sp">标准</button>
-        </span>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" hidden>
+    <span id="toastTxt"></span>
+    <button type="button" id="toastClose" class="txt-btn" style="padding:2px 6px">✕</button>
+  </div>
+
+  <footer class="dock">
+    <div class="dock-row" id="dockRaw">
+      <button type="button" id="aiBtn" class="cta">按外科规范整理</button>
+      <button type="button" id="directGoBtn" class="sub-cta">直发</button>
+    </div>
+    <div class="dock-row" id="dockOut" hidden>
+      <button type="button" id="reAiBtn" class="sub-cta" title="回到草稿或重新整理">↻ 重整</button>
+      <button type="button" id="sendBtn" class="cta">连接蓝牙后发送</button>
+    </div>
+    <div class="dock-row" id="dockHw" hidden>
+      <div class="hw-bar" id="hwBar">
+        <span id="hwTxt">黄灯 · 请长按正面键至紫灯</span>
+        <button type="button" id="cancelBtn" class="hw-cancel">取消</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- 设置抽屉 -->
+<div class="sheet-bg" id="cfgSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="handle"></div>
+    <div class="sheet-hd">
+      <span class="sheet-title">设置与外科模板</span>
+      <button type="button" id="cfgClose" class="txt-btn">完成</button>
+    </div>
+    <div class="sheet-body">
+      <div class="fld">
+        <label>DeepSeek API Key（仅存本机浏览器）</label>
+        <div style="display:flex;gap:6px">
+          <input type="password" id="apiKey" autocomplete="off" placeholder="sk-...">
+          <button type="button" id="toggleKey" class="sub-cta" style="height:40px;padding:0 12px;font-size:13px">显示</button>
+          <button type="button" id="clearKey" class="sub-cta" style="height:40px;padding:0 12px;font-size:13px;color:var(--err-fg)">清除</button>
+        </div>
       </div>
 
-      <button type="button" id="sendBtn" class="btn primary full-btn" disabled>蓝牙暂存到 MedKey（人工按键确认上屏）</button>
-
-      <div id="statusBox" class="status" role="status">
-        <span id="statusText">请先连接 MedKey 蓝牙。Windows 电脑端请打开写字板（WordPad）并将输入法切为英文。</span>
-        <button type="button" id="cancelBtn" class="btn warn" style="align-self:flex-start" hidden>取消本次任务</button>
+      <div class="fld">
+        <label>硬件与蓝牙（写字板需英文输入法）</label>
+        <div class="sp-group" style="margin-bottom:8px">
+          <button type="button" id="sp0" class="sp-card on"><strong>稳妥速度</strong><span>兼容医院老电脑</span></button>
+          <button type="button" id="sp1" class="sp-card"><strong>标准提速</strong><span>输入更快更紧凑</span></button>
+        </div>
+        <button type="button" id="bleSheetBtn" class="sub-cta" style="width:100%;height:40px">连接 MedKey 蓝牙</button>
       </div>
-    </section>
+
+      <div class="fld">
+        <label>模型与接口</label>
+        <select id="apiModelSel">
+          <option value="deepseek-chat">deepseek-chat（推荐，响应快）</option>
+          <option value="deepseek-reasoner">deepseek-reasoner（深度推理）</option>
+          <option value="__custom__">自定义模型名称…</option>
+        </select>
+        <input type="text" id="apiModelCustom" placeholder="自定义模型名" style="margin-top:6px" hidden>
+        <input type="url" id="apiUrl" style="margin-top:6px" value="https://api.deepseek.com/chat/completions">
+      </div>
+
+      <div class="fld">
+        <label>微调当前外科文书规范</label>
+        <select id="editTplSel" style="margin-bottom:6px"></select>
+        <textarea id="editTplPrompt"></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <button type="button" id="resetTplBtn" class="sub-cta" style="flex:1">恢复默认模板</button>
+        <button type="button" id="saveCfgBtn" class="cta" style="flex:1;height:44px">保存设置</button>
+      </div>
+      <p class="note">隐私红线：请勿将真实姓名、身份证号、手机号、住院号发送至云端 API。</p>
+    </div>
   </div>
 </div>
 
-<!-- API 与模板设置弹窗 -->
-<div class="modal-bg" id="cfgModal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
-    <div class="sec-head">
-      <div class="sec-title" id="cfgTitle">DeepSeek API 与外科模板设置</div>
-      <button type="button" id="cfgClose" class="link-btn">关闭</button>
-    </div>
-
-    <div class="fld">
-      <label for="apiUrl">API 接口地址（OpenAI 兼容，默认 DeepSeek 官方）</label>
-      <input type="url" id="apiUrl" value="https://api.deepseek.com/chat/completions">
-    </div>
-    <div class="fld">
-      <label for="apiModel">模型名称</label>
-      <select id="apiModelSel">
-        <option value="deepseek-chat">deepseek-chat（推荐，速度快）</option>
-        <option value="deepseek-reasoner">deepseek-reasoner（深度推理）</option>
-        <option value="__custom__">自定义模型名称…</option>
-      </select>
-      <input type="text" id="apiModelCustom" placeholder="输入自定义模型名" style="margin-top:6px" hidden>
-    </div>
-    <div class="fld">
-      <label for="apiKey">API Key（仅保存在当前浏览器 localStorage）</label>
-      <div style="display:flex;gap:6px">
-        <input type="password" id="apiKey" autocomplete="off" placeholder="sk-...">
-        <button type="button" id="toggleKey" class="btn">显示</button>
-        <button type="button" id="clearKey" class="btn danger">清除</button>
+<!-- 常用短语抽屉 -->
+<div class="sheet-bg" id="phraseSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="handle"></div>
+    <div class="sheet-hd">
+      <span class="sheet-title">外科常用短语</span>
+      <div style="display:flex;gap:4px">
+        <button type="button" id="addPhraseBtn" class="txt-btn" style="color:var(--accent);font-weight:600">+ 存当前</button>
+        <button type="button" id="mgPhraseBtn" class="txt-btn">管理</button>
+        <button type="button" id="phraseClose" class="txt-btn">关闭</button>
       </div>
     </div>
+    <div class="sheet-body" id="phraseBody"></div>
+  </div>
+</div>
 
-    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-    <div class="fld">
-      <label for="editTplSel">自定义当前外科文书规范提示词</label>
-      <select id="editTplSel"></select>
+<!-- 历史记录抽屉 -->
+<div class="sheet-bg" id="histSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="handle"></div>
+    <div class="sheet-hd">
+      <span class="sheet-title">最近记录（仅存本机）</span>
+      <div style="display:flex;gap:4px">
+        <button type="button" id="histClearBtn" class="txt-btn" style="color:var(--err-fg)">清空</button>
+        <button type="button" id="histClose" class="txt-btn">关闭</button>
+      </div>
     </div>
-    <div class="fld">
-      <label for="editTplPrompt">模板规范说明（支持按本科室习惯调整）</label>
-      <textarea id="editTplPrompt"></textarea>
-    </div>
-
-    <div class="row between">
-      <button type="button" id="resetTplBtn" class="btn">恢复外科默认模板</button>
-      <button type="button" id="saveCfgBtn" class="btn primary">保存设置</button>
-    </div>
-    <p class="note" style="margin-top:10px">安全提示：请勿把真实患者姓名、身份证号、手机号、住院号发送至公网 API；使用前建议先通过本页脱敏检查。</p>
+    <div class="sheet-body" id="histBody"></div>
   </div>
 </div>
 
@@ -416,23 +490,23 @@ function auditClinical(raw,out){
 
 const DEFAULT_CLINICAL_MODES=[
   {
-    id:'hpi',name:'外科现病史',
+    id:'hpi',name:'现病史',
     prompt:'你是中国三甲医院资深外科主治医师，请将用户的口述草稿整理为规范的《外科现病史》纯文本。\n严格顺序与要点：\n1. 起病时间、缓急及明确诱因（如外伤机制、饮食/劳累/无明显诱因等，仅限原文提及）；\n2. 主要症状的精确部位与侧别（左/右/双侧）、性质、程度、持续时间、加重或缓解因素；\n3. 原文明确提及的伴随症状（发热、恶心呕吐、活动受限、麻木等）；\n4. 院外及本院诊治经过：所有检查、影像、检验及处理措施必须严格按时间先后顺序排列，完整保留检查时间、医院级别（如外院/我院）、具体数值与单位；\n5. 来诊目的及原文提及的一般情况（精神、饮食、睡眠、二便、体重变化）。\n硬性规则：严禁编造或推断原文未提及的阴性排查、体征、时间或检查数值；缺漏项一律列到“缺项提醒”中。'
   },
   {
-    id:'pmh',name:'既往史/过敏史',
-    prompt:'你是三甲医院外科医师，请将草稿整理为结构清晰、连贯的《既往史、个人史及过敏史》纯文本。\n要点：基础慢性疾病（高血压、糖尿病、冠心病等病程、规律用药及控制情况）、外科手术史与重大外伤史（时间、部位、术式）、输血史、药物及食物过敏史（明确具体药物名）、烟酒史。\n硬性规则：仅整理原文确认的事实；原文未提及的项严禁擅自写“否认”，必须全部写入“缺项提醒”提示医师补充询问。'
+    id:'pmh',name:'既往史',
+    prompt:'你是三甲医院外科医师，请将草稿整理为结构清晰、连贯的《既往史、个人史及过敏史》纯文本。\n要点：基础慢性疾病（高血压、糖尿病、冠心病等病程、规律用药及控制情况）、外科手术史与重大外伤史（时间、部位、术式）、输血史、药物及食物过敏史（明确具体药物名）、烟酒史。\n硬性规则：仅整理原文确认的事实；原文未提及的项严禁擅写“否认”，必须全部写入“缺项提醒”提示医师补充询问。'
   },
   {
-    id:'cc',name:'主诉提炼',
+    id:'cc',name:'主诉',
     prompt:'你是三甲医院外科医师，请将病情草稿提炼为标准的临床《主诉》。\n规范要求：\n1. 严格遵循“精确部位与侧别 + 主要症状或体征 + 持续时间”格式；\n2. 字数控制在 20 字以内，简明扼要，不出现未确诊的猜测性病因诊断，不使用标点结尾或仅用顿号连接并列主要症状。\n如有侧别或持续时间缺失，放入“缺项提醒”。'
   },
   {
-    id:'prog',name:'病程/查房/术前小结',
+    id:'prog',name:'病程/查房',
     prompt:'你是三甲医院外科医师，请将口述记录整理为规范的《外科病程记录 / 查房 / 术前小结》纯文本。\n要点：患者当前主观症状与一般情况 → 专科查体重点（伤口/切口敷料、红肿渗出、各引流管在位通畅及引流液颜色与定量 mL、患肢末梢血运及感觉活动） → 近期复查检验/影像数值对比（完整保留全部数值和单位） → 明确下一步诊疗或手术准备计划。\n硬性规则：绝不编造未提及的查体阴性体征或检验数字。'
   },
   {
-    id:'disch',name:'出院/会诊摘要',
+    id:'disch',name:'出院摘要',
     prompt:'你是三甲医院外科医师，请将资料整理为规范的《出院小结 / 科室会诊摘要》纯文本。\n要点：入院简要病情与主诉 → 入院后完善的关键检查及结果 → 手术日期、麻醉方式与术式名称（或保守治疗方案） → 术后恢复情况与出院时切口/症状状态 → 出院带药及复查随访医嘱。\n硬性规则：严格忠于原文事实与数字，缺失项放入“缺项提醒”。'
   }
 ];
@@ -459,12 +533,17 @@ const isBrowser=typeof window!=='undefined'&&typeof document!=='undefined'&&type
 
 if(isBrowser){
   const el=id=>document.getElementById(id);
-  const rawEl=el('raw'),outEl=el('out'),barEl=el('bar'),cntEl=el('cnt');
-  const pill=el('pill'),pt=el('pt'),bleBtn=el('blebtn'),sendBtn=el('sendBtn'),cancelBtn=el('cancelBtn');
-  const statusBox=el('statusBox'),statusText=el('statusText'),auditBox=el('auditBox');
-  const gapBox=el('gapBox'),gapList=el('gapList'),followIn=el('followIn');
-  const phiBox=el('phiBox'),phiMsg=el('phiMsg');
-  const sp0=el('sp0'),sp1=el('sp1');
+  const rawEl=el('raw'),outEl=el('out'),cntEl=el('cnt'),barEl=el('bar');
+  const blePill=el('blePill'),bleLabel=el('bleLabel');
+  const viewSeg=el('viewSeg'),segRaw=el('segRaw'),segOut=el('segOut'),directTag=el('directTag');
+  const copyBtn=el('copyBtn'),clearBtn=el('clearBtn'),symBar=el('symBar'),symToggle=el('symToggle');
+  const phiBanner=el('phiBanner'),phiMsg=el('phiMsg'),auditBar=el('auditBar');
+  const gapBox=el('gapBox'),gapSummary=el('gapSummary'),gapList=el('gapList'),followIn=el('followIn'),followBtn=el('followBtn');
+  const toast=el('toast'),toastTxt=el('toastTxt');
+  const dockRaw=el('dockRaw'),dockOut=el('dockOut'),dockHw=el('dockHw');
+  const aiBtn=el('aiBtn'),directGoBtn=el('directGoBtn'),reAiBtn=el('reAiBtn'),sendBtn=el('sendBtn');
+  const hwBar=el('hwBar'),hwTxt=el('hwTxt'),cancelBtn=el('cancelBtn');
+  const sp0=el('sp0'),sp1=el('sp1'),bleSheetBtn=el('bleSheetBtn');
 
   const KEY_API='medkey_cli_api_v1',KEY_MODES='medkey_cli_modes_v1',KEY_PHRASES='medkey_cli_phrases_v1',KEY_HIST='medkey_cli_hist_v1';
   let apiCfg={baseUrl:'https://api.deepseek.com/chat/completions',model:'deepseek-chat',apiKey:''};
@@ -476,10 +555,11 @@ if(isBrowser){
   let history=[];
   try{const h=JSON.parse(localStorage.getItem(KEY_HIST)||'null');if(Array.isArray(h))history=h.slice(0,10);}catch{}
 
-  let activeModeId=modes[0].id;
+  let activeMode=modes[0].id; // or 'direct'
+  let view='raw';             // 'raw' | 'out'
+  let hasGenerated=false;
   let managingPhrases=false;
-  let aiCtrl=null;
-  let pendingAiFollow='';
+  let aiCtrl=null,aiRunning=false,pendingFollow='';
 
   // BLE state
   let bleDev=null,bleRx=null,bleTx=null,bleReady=false,bleDec=new TextDecoder(),bleBuf='',bleErrMsg='';
@@ -488,184 +568,176 @@ if(isBrowser){
   function saveModes(){try{localStorage.setItem(KEY_MODES,JSON.stringify(modes));}catch{}}
   function savePhrases(){try{localStorage.setItem(KEY_PHRASES,JSON.stringify(phrases));}catch{}}
   function saveHistory(){try{localStorage.setItem(KEY_HIST,JSON.stringify(history));}catch{}}
+  function currentMode(){return modes.find(m=>m.id===activeMode)||modes[0];}
 
-  function currentMode(){return modes.find(m=>m.id===activeModeId)||modes[0];}
+  function showToast(msg,cls=''){
+    if(!msg){toast.hidden=true;return;}
+    toast.className='toast'+(cls?' '+cls:'');
+    toastTxt.textContent=msg;
+    toast.hidden=false;
+  }
 
-  function renderModeTabs(){
-    const box=el('modeTabs');
+  function activeEditor(){return view==='out'?outEl:rawEl;}
+
+  function insertAtCursor(str){
+    const ta=activeEditor();
+    if(typeof ta.selectionStart==='number'&&typeof ta.selectionEnd==='number'){
+      const a=ta.selectionStart,z=ta.selectionEnd;
+      ta.value=ta.value.slice(0,a)+str+ta.value.slice(z);
+      ta.selectionStart=ta.selectionEnd=a+str.length;
+    }else{ta.value+=str;}
+    ta.focus();
+    updateUI();
+  }
+
+  function renderModes(){
+    const box=el('modeBar');
     box.innerHTML='';
     modes.forEach(m=>{
       const b=document.createElement('button');
       b.type='button';
-      b.className='tab'+(m.id===activeModeId?' on':'');
+      b.className='mode'+(activeMode===m.id?' on':'');
       b.textContent=m.name;
-      b.onclick=()=>{activeModeId=m.id;el('modeBadge').textContent=m.name;renderModeTabs();};
-      box.appendChild(b);
-    });
-    el('modeBadge').textContent=currentMode().name;
-  }
-
-  function insertAtCursor(targetEl,str){
-    if(typeof targetEl.selectionStart==='number'&&typeof targetEl.selectionEnd==='number'){
-      const a=targetEl.selectionStart,z=targetEl.selectionEnd;
-      targetEl.value=targetEl.value.slice(0,a)+str+targetEl.value.slice(z);
-      targetEl.selectionStart=targetEl.selectionEnd=a+str.length;
-    }else{targetEl.value+=str;}
-    targetEl.focus();
-    updateOutStats();
-  }
-
-  function renderPhrases(){
-    const box=el('phraseList');
-    box.innerHTML='';
-    phrases.forEach((txt,idx)=>{
-      const b=document.createElement('button');
-      b.type='button';b.className='chip';b.title=txt;
-      b.textContent=txt.length>18?txt.slice(0,18)+'…':txt;
-      if(managingPhrases){
-        const del=document.createElement('span');
-        del.className='del';del.textContent='×';
-        b.appendChild(del);
-      }
       b.onclick=()=>{
-        if(managingPhrases){
-          phrases.splice(idx,1);
-          if(!phrases.length)phrases=DEFAULT_PHRASES.slice();
-          savePhrases();renderPhrases();
-        }else{insertAtCursor(outEl,txt);}
+        activeMode=m.id;
+        if(view==='out'&&!outEl.value.trim())view='raw';
+        renderModes();updateUI();
       };
       box.appendChild(b);
     });
-    if(managingPhrases){
-      const rst=document.createElement('button');
-      rst.type='button';rst.className='chip';rst.textContent='恢复默认';
-      rst.onclick=()=>{phrases=DEFAULT_PHRASES.slice();managingPhrases=false;el('mgTplBtn').textContent='管理';savePhrases();renderPhrases();};
-      box.appendChild(rst);
-    }
-  }
-
-  function renderHistory(){
-    const wrap=el('histWrap'),list=el('histList');
-    if(!history.length){wrap.hidden=true;return;}
-    wrap.hidden=false;
-    list.innerHTML='';
-    history.forEach(item=>{
-      const div=document.createElement('div');
-      div.className='hist-item';
-      const s1=document.createElement('span');s1.className='hist-txt';s1.textContent=item.out;
-      const s2=document.createElement('span');s2.className='hist-meta';s2.textContent=item.mode+' · '+item.time;
-      div.append(s1,s2);
-      div.onclick=()=>{rawEl.value=item.raw;outEl.value=item.out;renderGaps(item.gaps||[]);updateOutStats();};
-      list.appendChild(div);
-    });
+    const d=document.createElement('button');
+    d.type='button';
+    d.className='mode'+(activeMode==='direct'?' on':'');
+    d.textContent='直传';
+    d.onclick=()=>{activeMode='direct';view='out';renderModes();updateUI();};
+    box.appendChild(d);
   }
 
   function renderGaps(gaps){
-    if(!gaps||!gaps.length){gapBox.hidden=true;gapList.innerHTML='';return;}
+    if(!gaps||!gaps.length||activeMode==='direct'){gapBox.hidden=true;gapList.innerHTML='';return;}
     gapBox.hidden=false;
+    gapSummary.textContent='⚠ '+gaps.length+' 项待补充';
     gapList.innerHTML='';
     gaps.forEach(g=>{const li=document.createElement('li');li.textContent=g;gapList.appendChild(li);});
   }
 
   function updateAudit(){
+    if(view!=='out'||activeMode==='direct'||!outEl.value.trim()){auditBar.hidden=true;return;}
     const r=rawEl.value.trim(),o=outEl.value.trim();
-    if(!o){
-      auditBox.className='audit';
-      auditBox.textContent='等待生成或手动编辑；发往医院电脑前请务必人工逐字核对左右侧与数值。';
-      return;
-    }
-    if(!r){
-      auditBox.className='audit ok';
-      auditBox.textContent='当前为直接编辑内容（无对照草稿），请人工核对后再发往写字板。';
-      return;
-    }
+    auditBar.hidden=false;
+    if(!r){auditBar.className='banner ok';auditBar.textContent='直接编辑模式，请核对左右侧与数字。';return;}
     const res=auditClinical(r,o);
-    const msgs=[];
-    let cls='audit ok';
+    const msgs=[];let cls='banner ok';
     if(res.sideAdded.length||res.sideMissing.length){
-      cls='audit err';
-      if(res.sideAdded.length)msgs.push('注意侧别新增：'+res.sideAdded.join('、'));
-      if(res.sideMissing.length)msgs.push('注意原侧别缺失：'+res.sideMissing.join('、'));
-    }else{
-      msgs.push('左右侧别与原文一致');
-    }
+      cls='banner err';
+      if(res.sideAdded.length)msgs.push('侧别新增：'+res.sideAdded.join('、'));
+      if(res.sideMissing.length)msgs.push('原侧别缺失：'+res.sideMissing.join('、'));
+    }else{msgs.push('✓ 左右侧别一致');}
     if(res.numAdded.length||res.numMissing.length){
-      if(cls==='audit ok')cls='audit warn';
-      if(res.numAdded.length)msgs.push('成稿出现原文外数字：'+res.numAdded.join('、'));
-      if(res.numMissing.length)msgs.push('成稿遗漏原文数字：'+res.numMissing.join('、'));
-    }else{
-      msgs.push('数字序列与原文一致');
-    }
-    auditBox.className=cls;
-    auditBox.textContent=msgs.join(' ｜ ');
+      if(cls==='banner ok')cls='banner warn';
+      if(res.numAdded.length)msgs.push('成稿多出数字：'+res.numAdded.join('、'));
+      if(res.numMissing.length)msgs.push('成稿遗漏数字：'+res.numMissing.join('、'));
+    }else{msgs.push('数值一致');}
+    auditBar.className=cls;
+    auditBar.textContent=msgs.join(' · ');
   }
 
-  function isBusy(st){return st==='pending'||st==='confirmed'||st==='typing';}
+  function isHwBusy(st){return st==='pending'||st==='confirmed'||st==='typing';}
 
-  function renderBleStatus(){
-    const busy=isBusy(devState);
-    cancelBtn.hidden=!(bleReady&&(devState==='pending'||devState==='confirmed'));
-    sp0.className=speedMode===0?'sp on':'sp';
-    sp1.className=speedMode===1?'sp on':'sp';
-    sp0.disabled=sp1.disabled=!bleReady||busy||submitting;
+  function updateUI(){
+    const isDirect=activeMode==='direct';
+    const isOut=view==='out'||isDirect;
+    rawEl.hidden=isOut;
+    outEl.hidden=!isOut;
 
-    let pCls='pill',pTxt='蓝牙未连',sCls='status',msg='';
-    if(!navigator.bluetooth){
-      pTxt='不支持蓝牙';sCls='status warn';
-      msg='当前浏览器不支持 Web Bluetooth，请用手机或电脑版 Chrome/Edge（HTTPS 或 localhost）打开。';
-    }else if(!bleReady){
-      pTxt='蓝牙未连';
-      msg='请点右上角「连接蓝牙」选中 MedKey（不会占用手机 5G/Wi-Fi，可直接调 DeepSeek）。';
-    }else if(submitting){
-      pCls='pill pending';pTxt='发送中';sCls='status warn';msg='正在通过 BLE MK2 帧发送并校验 CRC32…';
-    }else if(bleErrMsg){
-      pCls='pill err';pTxt='校验拒绝';sCls='status err';msg=bleErrMsg;
-    }else if(devState==='pending'){
-      pCls='pill pending';pTxt='黄灯 · '+(devTtl>0?devTtl+'s':'待确认');
-      sCls='status warn';msg='已暂存到板子：请长按设备正面大键至紫灯后松手（'+(devTtl>0?'约 '+devTtl+' 秒后超时取消':'即将超时')+'）。';
-    }else if(devState==='confirmed'){
-      pCls='pill confirmed';pTxt='紫灯 · 松手开始';
-      sCls='status purp';msg='已识别长按确认，松开正面大键立即写入电脑写字板。';
-    }else if(devState==='typing'){
-      pCls='pill typing';pTxt='蓝灯 · 输入中';
-      sCls='status busy';msg='正在向写字板逐字输入（'+(speedMode===1?'标准':'稳妥')+'档）…按住正面键可随时中止。';
-    }else if(devState==='done'){
-      pCls='pill done';pTxt='完成 · 可续发';
-      sCls='status ok';msg=(devMsg||'设备动作结束，请逐字核对写字板。')+' 可直接修改或发送下一段。';
-    }else if(devState==='aborted'){
-      pCls='pill err';pTxt='已中止';sCls='status err';msg=devMsg||'已在字符边界中止，请检查写字板残留文字。';
-    }else if(devState==='canceled'){
-      pCls='pill idle';pTxt='已取消';sCls='status warn';msg=devMsg||'任务已取消，未输出任何字符。';
-    }else{
-      pCls='pill idle';pTxt='蓝牙就绪';
-      msg=devMsg||'蓝牙已连且就绪，核对右侧正文无误后点击发送。';
-    }
-    pill.className=pCls;pt.textContent=pTxt;statusBox.className=sCls;
-    const v=outEl.value,n=new TextEncoder().encode(v).length;
-    if(bleReady&&!busy&&!submitting){
-      if(n>4096){statusBox.className='status err';msg='右侧正文超过 4096 字节上限，请分段发送。';}
-      else if(BAD_CHARS.test(v)){statusBox.className='status err';msg='右侧正文含不支持的控制符或表情，请清理后发送。';}
-    }
-    statusText.textContent=msg;
-  }
+    viewSeg.hidden=isDirect||(!hasGenerated&&!outEl.value.trim());
+    directTag.hidden=!isDirect;
+    segRaw.className='seg-btn'+(isOut?'':' on');
+    segOut.className='seg-btn'+(isOut?' on':'');
+    copyBtn.hidden=!(isOut&&outEl.value.trim());
 
-  function updateOutStats(){
-    const v=outEl.value,n=new TextEncoder().encode(v).length;
-    cntEl.textContent=Array.from(v).length+' 字符 · '+n+' / 4096 字节';
-    const over=n>4096,bad=BAD_CHARS.test(v);
-    barEl.style.width=Math.min(100,Math.round(n*100/4096))+'%';
-    barEl.style.backgroundColor=(over||bad)?'#9f2424':(n>3480?'#d98218':'#0f5c52');
-    const busy=isBusy(devState);
-    sendBtn.disabled=submitting||busy||!bleReady||over||bad||!v.trim();
-    if(submitting)sendBtn.textContent='正在发送…';
-    else if(devState==='pending')sendBtn.textContent='等待按键确认'+(devTtl>0?' ('+devTtl+'s)':'');
-    else if(devState==='confirmed')sendBtn.textContent='松手立即开始…';
-    else if(devState==='typing')sendBtn.textContent='设备正在写字板输入…';
-    else sendBtn.textContent='蓝牙暂存到 MedKey（人工按键确认上屏）';
+    const ta=activeEditor();
+    const v=ta.value,bytes=new TextEncoder().encode(v).length,chars=Array.from(v).length;
+    const over=bytes>4096,bad=BAD_CHARS.test(v);
+    cntEl.textContent=chars+' 字 · '+bytes+' / 4096 B';
+    cntEl.className='count'+((over||bad)?' bad':'');
+    barEl.style.width=Math.min(100,Math.round(bytes*100/4096))+'%';
+    barEl.style.backgroundColor=(over||bad)?'#A82C26':(bytes>3480?'#D98218':'#D97757');
+
     updateAudit();
-    renderBleStatus();
+
+    // 顶栏蓝牙胶囊 & 设置内速度状态
+    const busy=isHwBusy(devState);
+    sp0.className='sp-card'+(speedMode===0?' on':'');
+    sp1.className='sp-card'+(speedMode===1?' on':'');
+    sp0.disabled=sp1.disabled=!bleReady||busy||submitting;
+    bleSheetBtn.textContent=bleReady?'断开 MedKey 蓝牙':'连接 MedKey 蓝牙';
+
+    let pCls='ble-pill',pTxt='连蓝牙';
+    if(bleReady){
+      if(submitting){pCls='ble-pill pending';pTxt='发送中';}
+      else if(bleErrMsg){pCls='ble-pill err';pTxt='被拒绝';}
+      else if(devState==='pending'){pCls='ble-pill pending';pTxt='黄灯 '+(devTtl>0?devTtl+'s':'');}
+      else if(devState==='confirmed'){pCls='ble-pill confirmed';pTxt='松手';}
+      else if(devState==='typing'){pCls='ble-pill typing';pTxt='输入中';}
+      else if(devState==='done'){pCls='ble-pill done';pTxt='已完成';}
+      else if(devState==='aborted'){pCls='ble-pill err';pTxt='已中止';}
+      else{pCls='ble-pill idle';pTxt='蓝牙就绪';}
+    }
+    blePill.className=pCls;
+    bleLabel.textContent=pTxt;
+
+    // 底部拇指操作区切换
+    dockRaw.hidden=dockOut.hidden=dockHw.hidden=true;
+    if(bleReady&&busy){
+      dockHw.hidden=false;
+      cancelBtn.hidden=devState==='typing';
+      if(devState==='pending'){
+        hwBar.className='hw-bar';
+        hwTxt.textContent='黄灯 · 长按正面键至紫灯'+(devTtl>0?' ('+devTtl+'s)':'');
+      }else if(devState==='confirmed'){
+        hwBar.className='hw-bar confirmed';
+        hwTxt.textContent='紫灯 · 松开正面键立即开始输入';
+      }else{
+        hwBar.className='hw-bar typing';
+        hwTxt.textContent='蓝灯 · 正在输入写字板（按住正面键急停）';
+      }
+    }else if(!isOut){
+      dockRaw.hidden=false;
+      if(aiRunning){
+        aiBtn.textContent='停止生成';
+        aiBtn.className='cta stop';
+        aiBtn.disabled=false;
+        directGoBtn.disabled=true;
+      }else{
+        aiBtn.textContent='按'+currentMode().name+'规范整理';
+        aiBtn.className='cta';
+        aiBtn.disabled=false;
+        directGoBtn.disabled=!v.trim();
+      }
+    }else{
+      dockOut.hidden=false;
+      reAiBtn.hidden=isDirect;
+      reAiBtn.disabled=aiRunning;
+      const outBytes=new TextEncoder().encode(outEl.value).length;
+      const outBad=BAD_CHARS.test(outEl.value)||outBytes>4096;
+      if(!bleReady){
+        sendBtn.textContent='连接蓝牙后发送';
+        sendBtn.disabled=false;
+      }else if(submitting){
+        sendBtn.textContent='正在发送…';
+        sendBtn.disabled=true;
+      }else if(outBad){
+        sendBtn.textContent=outBytes>4096?'超出 4096 字节上限':'含不支持的字符';
+        sendBtn.disabled=true;
+      }else{
+        sendBtn.textContent='发送到 MedKey（'+(speedMode===1?'标准':'稳妥')+'）';
+        sendBtn.disabled=!outEl.value.trim();
+      }
+    }
   }
 
+  // 蓝牙收发
   async function bleWriteFrame(frame){
     const run=async()=>{
       if(!bleRx)throw new Error('蓝牙未连接');
@@ -691,9 +763,17 @@ if(isBrowser){
       try{
         const d=JSON.parse(line);
         if(typeof d.v==='number')speedMode=d.v;
-        if(d.s==='err'){bleErrMsg=d.m||'蓝牙校验拒绝';}
-        else{bleErrMsg='';if(d.s)devState=d.s;devMsg=d.m||'';devTtl=d.t||0;}
-        updateOutStats();
+        if(d.s==='err'){bleErrMsg=d.m||'蓝牙校验拒绝';showToast(bleErrMsg,'err');}
+        else{
+          bleErrMsg='';
+          if(d.s)devState=d.s;
+          devMsg=d.m||'';
+          devTtl=d.t||0;
+          if(d.s==='done')showToast('写字板输入动作结束，请逐字核对原文。','ok');
+          else if(d.s==='aborted')showToast('已在字符边界急停，请核对写字板。','err');
+          else if(d.s==='canceled')showToast('任务已取消，未输出文字。','warn');
+        }
+        updateUI();
       }catch{}
     }
   }
@@ -701,14 +781,16 @@ if(isBrowser){
   function onBleDrop(){
     bleReady=false;bleRx=null;bleTx=null;bleBuf='';bleDec=new TextDecoder();
     devState='preview';devMsg='';devTtl=0;
-    bleBtn.disabled=false;bleBtn.className='btn primary';bleBtn.textContent='连接蓝牙';
-    updateOutStats();
+    updateUI();
   }
 
-  bleBtn.onclick=async()=>{
-    if(!navigator.bluetooth){renderBleStatus();return;}
-    if(bleReady&&bleDev&&bleDev.gatt){bleDev.gatt.disconnect();onBleDrop();return;}
-    bleErrMsg='';bleBtn.disabled=true;bleBtn.textContent='连接中…';
+  async function connectBle(){
+    if(!navigator.bluetooth){
+      showToast('请用 Chrome 或 Edge 打开本 HTTPS 页面以使用蓝牙。','err');
+      return false;
+    }
+    if(bleReady&&bleDev&&bleDev.gatt){bleDev.gatt.disconnect();onBleDrop();return false;}
+    bleErrMsg='';bleLabel.textContent='连接中…';
     try{
       bleDev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS_SVC]}]});
       bleDev.addEventListener('gattserverdisconnected',onBleDrop);
@@ -719,26 +801,32 @@ if(isBrowser){
       bleDec=new TextDecoder();bleBuf='';
       bleTx.addEventListener('characteristicvaluechanged',handleBleNotify);
       await bleTx.startNotifications();
-      bleReady=true;devState='idle';devMsg='蓝牙已连接，准备就绪';
-      bleBtn.disabled=false;bleBtn.className='btn';bleBtn.textContent='断开蓝牙';
-      updateOutStats();
+      bleReady=true;devState='idle';
+      showToast('已连接 MedKey 蓝牙，请保持电脑写字板在英文输入法。','ok');
+      updateUI();
       await bleWriteFrame(buildMk2(3,null));
+      return true;
     }catch(e){
-      bleReady=false;bleBtn.disabled=false;bleBtn.className='btn primary';bleBtn.textContent='连接蓝牙';
-      if(e&&e.name!=='NotFoundError'){bleErrMsg='蓝牙连接失败：'+(e.message||e);}
-      updateOutStats();
+      bleReady=false;
+      if(e&&e.name!=='NotFoundError')showToast('蓝牙连接失败：'+(e.message||e),'err');
+      updateUI();
+      return false;
     }
-  };
+  }
+
+  blePill.onclick=()=>{if(bleReady)openCfg();else connectBle();};
+  bleSheetBtn.onclick=async()=>{el('cfgSheet').hidden=true;await connectBle();};
 
   sendBtn.onclick=async()=>{
+    if(!bleReady){await connectBle();return;}
     if(sendBtn.disabled)return;
     const pay=new TextEncoder().encode(outEl.value);
-    bleErrMsg='';submitting=true;updateOutStats();
+    bleErrMsg='';submitting=true;showToast('');updateUI();
     try{
       await bleWriteFrame(buildMk2(1,pay));
-      devState='pending';devTtl=30;devMsg='已通过蓝牙暂存，请长按设备正面键至紫灯松手';
-    }catch{bleErrMsg='蓝牙发送中断，请确认设备供电后重试。';}
-    finally{submitting=false;updateOutStats();}
+      devState='pending';devTtl=30;
+    }catch{showToast('蓝牙发送中断，请确认板子通电后重试。','err');}
+    finally{submitting=false;updateUI();}
   };
 
   cancelBtn.onclick=async()=>{
@@ -749,48 +837,40 @@ if(isBrowser){
   };
 
   async function setSpeed(mode){
-    if(!bleReady||isBusy(devState)||submitting)return;
+    if(!bleReady||isHwBusy(devState)||submitting)return;
     try{await bleWriteFrame(buildMk2(4,new Uint8Array([48+mode])));}catch{}
   }
   sp0.onclick=()=>setSpeed(0);
   sp1.onclick=()=>setSpeed(1);
 
-  // DeepSeek API call
-  function setAiRunning(running){
-    el('aiBtn').disabled=running;
-    el('followBtn').disabled=running;
-    el('stopAiBtn').hidden=!running;
-    el('apiStateBadge').textContent=running?'正在整理…':'完成';
-  }
-
+  // DeepSeek 流式整理
   async function runClinicalAi(followNote=''){
+    if(aiRunning){if(aiCtrl)aiCtrl.abort();return;}
     const rawText=rawEl.value.trim();
-    if(!rawText){el('apiStateBadge').textContent='请先输入草稿';rawEl.focus();return;}
+    if(!rawText){showToast('请先输入或语音听写病情草稿。','warn');rawEl.focus();return;}
     if(!apiCfg.apiKey.trim()){
-      openCfgModal();
-      el('apiKey').focus();
+      openCfg();
+      setTimeout(()=>el('apiKey').focus(),80);
+      showToast('请先填入你自己的 DeepSeek API Key（仅存本机）。','warn');
       return;
     }
-    const combinedCheck=rawText+'\n'+followNote;
-    const phiHits=scanPhi(combinedCheck);
-    if(phiHits.length){
-      pendingAiFollow=followNote;
-      phiMsg.textContent='检测到可能包含患者隐私（'+phiHits.map(x=>x.type+': '+x.val).join('；')+'），为防泄露至外部 API，请先脱敏：';
-      phiBox.hidden=false;
+    const hits=scanPhi(rawText+'\n'+followNote);
+    if(hits.length){
+      pendingFollow=followNote;
+      phiMsg.textContent='检测到隐私标识（'+hits.map(x=>x.type+': '+x.val).join('；')+'），发送外部 API 前请先脱敏：';
+      phiBanner.hidden=false;
       return;
     }
-    phiBox.hidden=true;
+    phiBanner.hidden=true;
     if(aiCtrl)aiCtrl.abort();
     aiCtrl=new AbortController();
-    setAiRunning(true);
+    aiRunning=true;hasGenerated=true;view='out';
     const mode=currentMode();
     let userMsg='【文书类型】'+mode.name+'\n【原始口述草稿】\n'+rawText;
     if(followNote.trim()){
-      userMsg+='\n\n【当前已整理正文】\n'+outEl.value.trim()+'\n\n【医师本次补充说明】\n'+followNote.trim()+'\n请把补充信息无缝融合进上述正文并重新输出。';
+      userMsg+='\n\n【当前已整理正文】\n'+outEl.value.trim()+'\n\n【医师补充说明】\n'+followNote.trim()+'\n请将补充信息融入正文后重新输出。';
     }
-    let acc='';
-    outEl.value='';
-    renderGaps([]);
+    let acc='';outEl.value='';renderGaps([]);showToast('');updateUI();
     try{
       const resp=await fetch(apiCfg.baseUrl.trim(),{
         method:'POST',
@@ -808,30 +888,26 @@ if(isBrowser){
       });
       if(!resp.ok){
         const errBody=await resp.text();
-        throw new Error('HTTP '+resp.status+': '+errBody.slice(0,200));
+        throw new Error('HTTP '+resp.status+': '+errBody.slice(0,180));
       }
-      const reader=resp.body.getReader();
-      const dec=new TextDecoder();
+      const reader=resp.body.getReader(),dec=new TextDecoder();
       let sseBuf='';
       while(true){
         const {done,value}=await reader.read();
         if(done)break;
         sseBuf+=dec.decode(value,{stream:true});
-        const lines=sseBuf.split('\n');
-        sseBuf=lines.pop()||'';
+        const lines=sseBuf.split('\n');sseBuf=lines.pop()||'';
         for(const ln of lines){
           const line=ln.trim();
           if(!line.startsWith('data:'))continue;
           const payload=line.slice(5).trim();
           if(payload==='[DONE]')continue;
           try{
-            const j=JSON.parse(payload);
-            const delta=j.choices?.[0]?.delta?.content||'';
+            const j=JSON.parse(payload),delta=j.choices?.[0]?.delta?.content||'';
             if(delta){
               acc+=delta;
-              const parsed=splitClinicalOutput(acc);
-              outEl.value=parsed.body;
-              updateOutStats();
+              outEl.value=splitClinicalOutput(acc).body;
+              updateUI();
             }
           }catch{}
         }
@@ -840,138 +916,175 @@ if(isBrowser){
       outEl.value=fin.body;
       renderGaps(fin.gaps);
       if(followNote.trim())followIn.value='';
-      el('apiStateBadge').textContent='已整理 · 请核对';
       if(fin.body){
         const now=new Date();
         const tm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
         history.unshift({mode:mode.name,time:tm,raw:rawText,out:fin.body,gaps:fin.gaps});
         if(history.length>10)history.pop();
-        saveHistory();renderHistory();
+        saveHistory();
       }
     }catch(e){
-      if(e&&e.name==='AbortError'){
-        el('apiStateBadge').textContent='已手动停止';
-      }else{
-        el('apiStateBadge').textContent='调用失败';
-        auditBox.className='audit err';
-        auditBox.textContent='DeepSeek 调用失败：'+(e.message||e)+'（请检查 API Key、网络或接口地址）';
-      }
+      if(e&&e.name==='AbortError')showToast('已停止生成。','warn');
+      else showToast('DeepSeek 调用失败：'+(e.message||e),'err');
     }finally{
-      aiCtrl=null;
-      el('aiBtn').disabled=false;
-      el('followBtn').disabled=false;
-      el('stopAiBtn').hidden=true;
-      updateOutStats();
+      aiCtrl=null;aiRunning=false;updateUI();
     }
   }
 
-  el('aiBtn').onclick=()=>runClinicalAi('');
-  el('stopAiBtn').onclick=()=>{if(aiCtrl)aiCtrl.abort();};
-  el('followBtn').onclick=()=>{if(followIn.value.trim())runClinicalAi(followIn.value.trim());};
-  el('phiRedactBtn').onclick=()=>{
-    rawEl.value=redactPhi(rawEl.value);
-    if(pendingAiFollow)pendingAiFollow=redactPhi(pendingAiFollow);
-    phiBox.hidden=true;
-    runClinicalAi(pendingAiFollow);
-  };
-  el('phiCancelBtn').onclick=()=>{phiBox.hidden=true;};
-
-  el('directBtn').onclick=()=>{
+  aiBtn.onclick=()=>runClinicalAi('');
+  followBtn.onclick=()=>{if(followIn.value.trim())runClinicalAi(followIn.value.trim());};
+  reAiBtn.onclick=()=>{view='raw';updateUI();rawEl.focus();};
+  directGoBtn.onclick=()=>{
     const cleaned=cleanPlainText(rawEl.value);
     if(!cleaned)return;
-    outEl.value=cleaned;
-    renderGaps([]);
-    el('apiStateBadge').textContent='原文直填';
-    updateOutStats();
+    outEl.value=cleaned;hasGenerated=true;view='out';renderGaps([]);updateUI();
   };
-  el('rawClear').onclick=()=>{rawEl.value='';phiBox.hidden=true;updateAudit();rawEl.focus();};
-  el('outClear').onclick=()=>{outEl.value='';bleErrMsg='';renderGaps([]);updateOutStats();outEl.focus();};
-  el('copyBtn').onclick=async()=>{
+
+  el('phiRedactBtn').onclick=()=>{
+    rawEl.value=redactPhi(rawEl.value);
+    if(pendingFollow)pendingFollow=redactPhi(pendingFollow);
+    phiBanner.hidden=true;
+    runClinicalAi(pendingFollow);
+  };
+  el('phiCancelBtn').onclick=()=>{phiBanner.hidden=true;};
+
+  segRaw.onclick=()=>{view='raw';updateUI();rawEl.focus();};
+  segOut.onclick=()=>{view='out';updateUI();outEl.focus();};
+  clearBtn.onclick=()=>{
+    if(view==='out'||activeMode==='direct'){outEl.value='';renderGaps([]);bleErrMsg='';}
+    else{rawEl.value='';phiBanner.hidden=true;}
+    showToast('');updateUI();activeEditor().focus();
+  };
+  copyBtn.onclick=async()=>{
     if(!outEl.value)return;
-    try{await navigator.clipboard.writeText(outEl.value);el('apiStateBadge').textContent='已复制';}catch{}
+    try{await navigator.clipboard.writeText(outEl.value);showToast('已复制成稿到手机剪贴板。','ok');}catch{}
   };
-  el('histClear').onclick=()=>{history=[];saveHistory();renderHistory();};
+  el('toastClose').onclick=()=>{toast.hidden=true;};
 
-  el('addTplBtn').onclick=()=>{
-    const v=outEl.value.trim();
-    if(!v||v.length>200||BAD_CHARS.test(v)){bleErrMsg='仅可保存 200 字以内且无非法字符的短语。';renderBleStatus();return;}
-    if(!phrases.includes(v)){phrases.unshift(v);if(phrases.length>15)phrases.pop();savePhrases();renderPhrases();}
+  symToggle.onclick=()=>{
+    symBar.hidden=!symBar.hidden;
+    symToggle.className='chip-btn'+(symBar.hidden?'':' on');
   };
-  el('mgTplBtn').onclick=()=>{managingPhrases=!managingPhrases;el('mgTplBtn').textContent=managingPhrases?'完成':'管理';renderPhrases();};
-
-  document.querySelectorAll('#symList .sym').forEach(b=>b.addEventListener('click',()=>insertAtCursor(outEl,b.textContent)));
-  document.querySelectorAll('#quickChips .chip').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#symBar .sym').forEach(b=>b.addEventListener('click',()=>insertAtCursor(b.textContent)));
+  document.querySelectorAll('#quickChips .qchip').forEach(b=>b.addEventListener('click',()=>{
     const txt=b.textContent.replace(/^\+\s*/,'');
     followIn.value=followIn.value.trim()?(followIn.value.trim()+'，'+txt):txt;
     followIn.focus();
   }));
 
-  rawEl.oninput=()=>{phiBox.hidden=true;updateAudit();};
-  outEl.oninput=()=>{bleErrMsg='';updateOutStats();};
+  rawEl.oninput=()=>{phiBanner.hidden=true;updateUI();};
+  outEl.oninput=()=>{bleErrMsg='';updateUI();};
 
-  // Config modal
-  function syncModelSelect(){
-    const sel=el('apiModelSel'),cus=el('apiModelCustom');
-    if(apiCfg.model==='deepseek-chat'||apiCfg.model==='deepseek-reasoner'){
-      sel.value=apiCfg.model;cus.hidden=true;
-    }else{
-      sel.value='__custom__';cus.hidden=false;cus.value=apiCfg.model;
+  // 短语抽屉
+  function renderPhraseSheet(){
+    const body=el('phraseBody');
+    body.innerHTML='';
+    phrases.forEach((txt,idx)=>{
+      const row=document.createElement('div');row.className='phrase-item';
+      const span=document.createElement('span');span.className='phrase-txt';span.textContent=txt;
+      row.appendChild(span);
+      if(managingPhrases){
+        const del=document.createElement('button');del.type='button';del.className='txt-btn';
+        del.style.color='var(--err-fg)';del.textContent='删除';
+        del.onclick=(e)=>{
+          e.stopPropagation();
+          phrases.splice(idx,1);
+          if(!phrases.length)phrases=DEFAULT_PHRASES.slice();
+          savePhrases();renderPhraseSheet();
+        };
+        row.appendChild(del);
+      }
+      row.onclick=()=>{
+        if(managingPhrases)return;
+        el('phraseSheet').hidden=true;
+        insertAtCursor(txt);
+      };
+      body.appendChild(row);
+    });
+    if(managingPhrases){
+      const rst=document.createElement('button');rst.type='button';rst.className='sub-cta';
+      rst.textContent='恢复默认短语';
+      rst.onclick=()=>{phrases=DEFAULT_PHRASES.slice();managingPhrases=false;el('mgPhraseBtn').textContent='管理';savePhrases();renderPhraseSheet();};
+      body.appendChild(rst);
     }
   }
-  function populateModalTemplates(){
-    const sel=el('editTplSel');
-    sel.innerHTML='';
-    modes.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;sel.appendChild(o);});
-    sel.value=activeModeId;
-    el('editTplPrompt').value=currentMode().prompt;
+  el('phraseOpen').onclick=()=>{managingPhrases=false;el('mgPhraseBtn').textContent='管理';renderPhraseSheet();el('phraseSheet').hidden=false;};
+  el('phraseClose').onclick=()=>{el('phraseSheet').hidden=true;};
+  el('phraseSheet').onclick=e=>{if(e.target===el('phraseSheet'))el('phraseSheet').hidden=true;};
+  el('mgPhraseBtn').onclick=()=>{managingPhrases=!managingPhrases;el('mgPhraseBtn').textContent=managingPhrases?'完成':'管理';renderPhraseSheet();};
+  el('addPhraseBtn').onclick=()=>{
+    const v=activeEditor().value.trim();
+    if(!v||v.length>200||BAD_CHARS.test(v)){showToast('只能把 200 字以内的合法文本存为短语。','warn');return;}
+    if(!phrases.includes(v)){phrases.unshift(v);if(phrases.length>15)phrases.pop();savePhrases();renderPhraseSheet();}
+  };
+
+  // 历史抽屉
+  function renderHistSheet(){
+    const body=el('histBody');body.innerHTML='';
+    if(!history.length){body.innerHTML='<p class="note">暂无整理记录。</p>';return;}
+    history.forEach(item=>{
+      const card=document.createElement('div');card.className='hist-item';
+      const m=document.createElement('div');m.className='hist-meta';m.textContent=item.mode+' · '+item.time;
+      const p=document.createElement('div');p.className='hist-txt';p.textContent=item.out;
+      card.append(m,p);
+      card.onclick=()=>{
+        rawEl.value=item.raw;outEl.value=item.out;hasGenerated=true;
+        if(activeMode==='direct')activeMode=modes[0].id;
+        view='out';renderModes();renderGaps(item.gaps||[]);el('histSheet').hidden=true;updateUI();
+      };
+      body.appendChild(card);
+    });
   }
-  function openCfgModal(){
+  el('histBtn').onclick=()=>{renderHistSheet();el('histSheet').hidden=false;};
+  el('histClose').onclick=()=>{el('histSheet').hidden=true;};
+  el('histSheet').onclick=e=>{if(e.target===el('histSheet'))el('histSheet').hidden=true;};
+  el('histClearBtn').onclick=()=>{history=[];saveHistory();renderHistSheet();};
+
+  // 设置抽屉
+  function syncModelSel(){
+    const sel=el('apiModelSel'),cus=el('apiModelCustom');
+    if(apiCfg.model==='deepseek-chat'||apiCfg.model==='deepseek-reasoner'){sel.value=apiCfg.model;cus.hidden=true;}
+    else{sel.value='__custom__';cus.hidden=false;cus.value=apiCfg.model;}
+  }
+  function populateTplSel(){
+    const sel=el('editTplSel');sel.innerHTML='';
+    modes.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;sel.appendChild(o);});
+    const cur=currentMode();sel.value=cur.id;el('editTplPrompt').value=cur.prompt;
+  }
+  function openCfg(){
     el('apiUrl').value=apiCfg.baseUrl;
     el('apiKey').value=apiCfg.apiKey;
     el('apiKey').type='password';el('toggleKey').textContent='显示';
-    syncModelSelect();
-    populateModalTemplates();
-    el('cfgModal').hidden=false;
+    syncModelSel();populateTplSel();updateUI();
+    el('cfgSheet').hidden=false;
   }
-  el('cfgbtn').onclick=openCfgModal;
-  el('cfgClose').onclick=()=>{el('cfgModal').hidden=true;};
-  el('cfgModal').onclick=e=>{if(e.target===el('cfgModal'))el('cfgModal').hidden=true;};
+  el('cfgBtn').onclick=openCfg;
+  el('cfgClose').onclick=()=>{el('cfgSheet').hidden=true;};
+  el('cfgSheet').onclick=e=>{if(e.target===el('cfgSheet'))el('cfgSheet').hidden=true;};
   el('apiModelSel').onchange=()=>{el('apiModelCustom').hidden=el('apiModelSel').value!=='__custom__';};
-  el('editTplSel').onchange=()=>{
-    const m=modes.find(x=>x.id===el('editTplSel').value);
-    if(m)el('editTplPrompt').value=m.prompt;
-  };
+  el('editTplSel').onchange=()=>{const m=modes.find(x=>x.id===el('editTplSel').value);if(m)el('editTplPrompt').value=m.prompt;};
   el('toggleKey').onclick=()=>{
-    const inp=el('apiKey');
-    inp.type=inp.type==='password'?'text':'password';
+    const inp=el('apiKey');inp.type=inp.type==='password'?'text':'password';
     el('toggleKey').textContent=inp.type==='password'?'显示':'隐藏';
   };
   el('clearKey').onclick=()=>{
-    el('apiKey').value='';
-    apiCfg.apiKey='';
+    el('apiKey').value='';apiCfg.apiKey='';
     try{localStorage.setItem(KEY_API,JSON.stringify(apiCfg));}catch{}
   };
-  el('resetTplBtn').onclick=()=>{
-    modes=DEFAULT_CLINICAL_MODES.map(x=>({...x}));
-    saveModes();populateModalTemplates();renderModeTabs();
-  };
+  el('resetTplBtn').onclick=()=>{modes=DEFAULT_CLINICAL_MODES.map(x=>({...x}));saveModes();populateTplSel();renderModes();};
   el('saveCfgBtn').onclick=()=>{
     apiCfg.baseUrl=el('apiUrl').value.trim()||'https://api.deepseek.com/chat/completions';
     apiCfg.model=el('apiModelSel').value==='__custom__'?(el('apiModelCustom').value.trim()||'deepseek-chat'):el('apiModelSel').value;
     apiCfg.apiKey=el('apiKey').value.trim();
     try{localStorage.setItem(KEY_API,JSON.stringify(apiCfg));}catch{}
-    const targetId=el('editTplSel').value;
-    const m=modes.find(x=>x.id===targetId);
+    const m=modes.find(x=>x.id===el('editTplSel').value);
     if(m&&el('editTplPrompt').value.trim()){m.prompt=el('editTplPrompt').value.trim();saveModes();}
-    el('cfgModal').hidden=true;
-    el('aiHint').textContent=apiCfg.apiKey?'DeepSeek API 已就绪（Key 仅存本机浏览器）':'未配置 API Key，点右上「设置」填写，也可直接点右栏发送。';
+    el('cfgSheet').hidden=true;
+    showToast('设置已保存（仅存本机浏览器）。','ok');
   };
 
-  renderModeTabs();
-  renderPhrases();
-  renderHistory();
-  updateOutStats();
-  if(apiCfg.apiKey)el('aiHint').textContent='DeepSeek API 已就绪（Key 仅存本机浏览器）';
+  renderModes();
+  updateUI();
   if('serviceWorker' in navigator && location.protocol!=='file:'){
     navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
