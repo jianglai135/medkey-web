@@ -630,7 +630,7 @@ if(isBrowser){
   let aiCtrl=null,aiRunning=false,uploadingFiles=false,phiBypass=false,toastTimer=null;
 
   // BLE state
-  let bleDev=null,bleRx=null,bleTx=null,bleReady=false,bleDec=new TextDecoder(),bleBuf='',bleErrMsg='';
+  let bleDev=null,bleRx=null,bleTx=null,bleReady=false,bleDec=new TextDecoder(),bleBuf='',bleErrMsg='',bleChunk=100,bleManualDrop=false;
   let devState='preview',devMsg='',devTtl=0,speedMode=0,submitting=false,txLock=Promise.resolve();
 
   function savePrompt(){try{localStorage.setItem(KEY_PROMPT,surgeryPrompt);}catch{}}
@@ -939,11 +939,17 @@ if(isBrowser){
   async function bleWriteFrame(frame){
     const run=async()=>{
       if(!bleRx)throw new Error('蓝牙未连接');
-      let chunk=180;
       for(let off=0;off<frame.length;){
-        const end=Math.min(frame.length,off+chunk),part=frame.subarray(off,end);
-        try{await bleRx.writeValueWithResponse(part);off=end;}
-        catch(e){if(chunk>20){chunk=20;}else throw e;}
+        const step=bleChunk;
+        const end=Math.min(frame.length,off+step),part=frame.subarray(off,end);
+        try{
+          await bleRx.writeValueWithResponse(part);
+          off=end;
+          if(off<frame.length)await new Promise(r=>setTimeout(r,12));
+        }catch(e){
+          if(bleChunk>20){bleChunk=20;}
+          else throw e;
+        }
       }
     };
     const p=txLock.then(run,run);
@@ -976,10 +982,18 @@ if(isBrowser){
     }
   }
 
+  function clearBleListeners(){
+    if(bleDev){try{bleDev.removeEventListener('gattserverdisconnected',onBleDrop);}catch{}}
+    if(bleTx){try{bleTx.removeEventListener('characteristicvaluechanged',handleBleNotify);}catch{}}
+  }
+
   function onBleDrop(){
-    bleReady=false;bleRx=null;bleTx=null;bleBuf='';bleDec=new TextDecoder();
+    clearBleListeners();
+    bleReady=false;bleRx=null;bleTx=null;bleBuf='';bleDec=new TextDecoder();bleChunk=100;
     devState='preview';devMsg='';devTtl=0;
     updateUI();
+    if(!bleManualDrop)showToast('蓝牙已断开，点右上角「蓝牙未连」可直接重连。','warn');
+    bleManualDrop=false;
   }
 
   async function connectBle(){
@@ -987,7 +1001,8 @@ if(isBrowser){
       showToast('请用 Chrome 或 Edge 打开本 HTTPS 页面以使用蓝牙。','err');
       return false;
     }
-    if(bleReady&&bleDev&&bleDev.gatt){bleDev.gatt.disconnect();onBleDrop();return false;}
+    if(bleReady&&bleDev&&bleDev.gatt){bleManualDrop=true;bleDev.gatt.disconnect();onBleDrop();return false;}
+    clearBleListeners();bleChunk=100;bleManualDrop=false;
     bleErrMsg='';bleLabel.textContent='连接中…';
     try{
       bleDev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS_SVC]}]});
@@ -1002,9 +1017,11 @@ if(isBrowser){
       bleReady=true;devState='idle';
       showToast('已连接 MedKey 蓝牙，请保持电脑写字板在英文输入法。','ok');
       updateUI();
+      await new Promise(r=>setTimeout(r,100));
       await bleWriteFrame(buildMk2(3,null));
       return true;
     }catch(e){
+      clearBleListeners();
       bleReady=false;
       if(e&&e.name!=='NotFoundError')showToast('蓝牙连接失败：'+(e.message||e),'err');
       updateUI();
@@ -1035,7 +1052,9 @@ if(isBrowser){
     try{
       await bleWriteFrame(buildMk2(1,pay));
       devState='pending';devTtl=30;
-    }catch{showToast('蓝牙发送中断，请确认板子通电后重试。','err');}
+    }catch{
+      showToast(!bleReady?'蓝牙已断开，请点右上角重连后再发。':'蓝牙发送中断，请确认板子通电后重试。','err');
+    }
     finally{submitting=false;updateUI();}
   }
 

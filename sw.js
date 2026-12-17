@@ -1,4 +1,4 @@
-const CACHE = 'medkey-web-v8';
+const CACHE = 'medkey-web-v9';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
