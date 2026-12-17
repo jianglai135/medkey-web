@@ -365,6 +365,15 @@ textarea.main-ta::placeholder{color:var(--hint)}
     </footer>
   </section>
 
+  <div class="queue-wrap" id="updBar" hidden>
+    <div class="queue-bar" style="border-color:var(--ok-bd);background:var(--ok-bg);color:var(--ok-fg)">
+      <span class="queue-txt">发现新版本，刷新即可使用</span>
+      <div class="queue-acts">
+        <button type="button" id="updReloadBtn" class="queue-go" style="background:var(--ok-fg)">立即刷新</button>
+      </div>
+    </div>
+  </div>
+
   <div class="queue-wrap" id="queueBar" hidden>
     <div class="queue-bar">
       <span class="queue-txt" id="queueTxt">分段发送 · 第 1 / 2 段</span>
@@ -750,6 +759,64 @@ function buildUserContentParts(userText,uploadedFiles,imageDataUrls,localTexts){
   return parts;
 }
 
+function buildApiHistory(messages,opts={}){
+  const stripFiles=!!opts.stripFiles;
+  const nowMs=typeof opts.nowMs==='number'?opts.nowMs:Date.now();
+  const maxPrevImgBytes=typeof opts.maxPrevImgBytes==='number'?opts.maxPrevImgBytes:(4*1024*1024);
+  const fileTtlMs=typeof opts.fileTtlMs==='number'?opts.fileTtlMs:(3500*1000);
+  const valid=(Array.isArray(messages)?messages:[]).filter(m=>m&&!m.isError&&m.apiContent);
+  const userIdx=[];
+  for(let i=0;i<valid.length;i++){if(valid[i].role==='user')userIdx.push(i);}
+  const lastU=userIdx.length?userIdx[userIdx.length-1]:-1;
+  const prevU=userIdx.length>=2?userIdx[userIdx.length-2]:-1;
+  const countImgs=m=>Array.isArray(m&&m.apiContent)?m.apiContent.filter(p=>p&&p.type==='image_url').length:0;
+  const imgBytes=m=>Array.isArray(m&&m.apiContent)?m.apiContent.reduce((s,p)=>s+(p&&p.type==='image_url'&&p.image_url&&p.image_url.url?p.image_url.url.length:0),0):0;
+  const keepPrevImgs=prevU>=0&&lastU>=0&&countImgs(valid[lastU])===0&&imgBytes(valid[prevU])<=maxPrevImgBytes;
+
+  let hasMultimodal=false,hasActiveFiles=false;
+  const historyForApi=valid.map((m,idx)=>{
+    let content=m.apiContent;
+    if(m.role==='user'&&Array.isArray(m.apiContent)){
+      const allowImg=(idx===lastU)||(idx===prevU&&keepPrevImgs);
+      const fileExpired=stripFiles||(!!m.uploadedAt&&(nowMs-m.uploadedAt)>fileTtlMs);
+      let omitImgs=0,omitFiles=0;
+      const keptParts=[];
+      const textParts=[];
+      for(const p of m.apiContent){
+        if(!p)continue;
+        if(p.type==='image_url'){
+          if(allowImg){keptParts.push({type:'image_url',image_url:{url:p.image_url.url}});hasMultimodal=true;}
+          else omitImgs++;
+        }else if(p.type==='file'){
+          if(!fileExpired){keptParts.push({type:'file',file_id:p.file_id});hasMultimodal=true;hasActiveFiles=true;}
+          else omitFiles++;
+        }else if(p.type==='text'){
+          textParts.push(p.text||'');
+        }else{
+          keptParts.push({...p});
+        }
+      }
+      const notes=[];
+      if(omitImgs>0)notes.push('[已省略较早轮次的 '+omitImgs+' 张原图以节省流量，以上文识别内容为准]');
+      if(omitFiles>0)notes.push('[文档云端缓存已超过 1 小时并自动省略，以上文已提取内容为准]');
+      const mergedText=[...notes,...textParts].filter(Boolean).join('\n\n');
+      if(!keptParts.length){
+        content=mergedText||DEFAULT_MM_PROMPT;
+      }else{
+        if(mergedText)keptParts.push({type:'text',text:mergedText});
+        content=keptParts;
+      }
+    }else if(Array.isArray(content)){
+      hasMultimodal=true;
+    }
+    if(m.role==='assistant'&&m.serverToolCalls){
+      return{role:'assistant',content,server_tool_calls:m.serverToolCalls};
+    }
+    return{role:m.role,content};
+  });
+  return{historyForApi,hasMultimodal,hasActiveFiles};
+}
+
 function getTimeGreeting(hour=new Date().getHours()){
   const h=Number(hour);
   if(h>=5&&h<9)return '早晨好，Jaxon';
@@ -778,12 +845,13 @@ if(isBrowser){
   const copyBtn=el('copyBtn'),clearBtn=el('clearBtn'),symBar=el('symBar'),symToggle=el('symToggle');
   const sendBtn=el('sendBtn');
   const queueBar=el('queueBar'),queueTxt=el('queueTxt'),queueNextBtn=el('queueNextBtn'),queueCancelBtn=el('queueCancelBtn');
+  const updBar=el('updBar'),updReloadBtn=el('updReloadBtn');
   const dockHw=el('dockHw'),hwBar=el('hwBar'),hwTxt=el('hwTxt'),cancelBtn=el('cancelBtn');
   const toast=el('toast'),toastTxt=el('toastTxt');
   const imgViewer=el('imgViewer'),imgViewerPic=el('imgViewerPic'),redactBar=el('redactBar'),redactWrap=el('redactWrap'),redactCanvas=el('redactCanvas');
   const sp0=el('sp0'),sp1=el('sp1'),bleSheetBtn=el('bleSheetBtn');
 
-  const KEY_API='medkey_cli_api_v1',KEY_PROMPT='medkey_cli_prompt_v6',KEY_HIST='medkey_cli_hist_v2';
+  const KEY_API='medkey_cli_api_v1',KEY_PROMPT='medkey_cli_prompt_v6',KEY_HIST='medkey_cli_hist_v2',KEY_DRAFT='medkey_cli_draft_v1';
   let apiCfg={baseUrl:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',effort:'high',webSearch:false,apiKey:''};
   try{
     const s=JSON.parse(localStorage.getItem(KEY_API)||'null');
@@ -806,11 +874,11 @@ if(isBrowser){
   try{const h=JSON.parse(localStorage.getItem(KEY_HIST)||'null');if(Array.isArray(h))history=h.slice(0,10);}catch{}
 
   let workMode='chat'; // 'chat' | 'direct'
-  let chatMessages=[]; // { role:'user'|'assistant', text, apiContent, images?:[], docs?:[], sources?:[], serverToolCalls?:[], isError?:boolean, done?:boolean }
+  let chatMessages=[]; // { role:'user'|'assistant', text, apiContent, images?:[], docs?:[], uploadedAt?:number, sources?:[], serverToolCalls?:[], isError?:boolean, done?:boolean }
   let pendingAtts=[];  // { id, kind, purpose?, file?, name, size, dataUrl?, text?, uploadedId? }
-  let sendQueue=null;  // { chunks: string[], idx: number }
-  let aiCtrl=null,aiRunning=false,uploadingFiles=false,phiBypass=false,toastTimer=null;
-  let recState='idle',recStream=null,recMedia=null,recParts=[],recTick=null,recSec=0,asrCtrl=null;
+  let sendQueue=null;  // { chunks: string[], idx: number, awaitingDone?: boolean }
+  let aiCtrl=null,aiRunning=false,uploadingFiles=false,phiBypass=false,toastTimer=null,draftTimer=null;
+  let recState='idle',recStream=null,recMedia=null,recParts=[],recTick=null,recSec=0,asrCtrl=null,pendingAsrBlobs=null,recInterrupted=false;
 
   // BLE state
   let bleDev=null,bleRx=null,bleTx=null,bleReady=false,bleDec=new TextDecoder(),bleBuf='',bleErrMsg='',bleChunk=100,bleManualDrop=false;
@@ -818,6 +886,23 @@ if(isBrowser){
 
   function savePrompt(){try{localStorage.setItem(KEY_PROMPT,surgeryPrompt);}catch{}}
   function saveHistoryList(){try{localStorage.setItem(KEY_HIST,JSON.stringify(history));}catch{}}
+  function saveDraft(){
+    if(draftTimer){clearTimeout(draftTimer);draftTimer=null;}
+    try{
+      const chatText=chatInput.value||'';
+      const directText=outEl.value||'';
+      const q=sendQueue&&sendQueue.chunks&&sendQueue.chunks.length?{chunks:sendQueue.chunks,idx:sendQueue.idx}:null;
+      if(!chatText.trim()&&!directText.trim()&&!q){
+        localStorage.removeItem(KEY_DRAFT);
+        return;
+      }
+      localStorage.setItem(KEY_DRAFT,JSON.stringify({chatText,directText,workMode,queue:q,savedAt:Date.now()}));
+    }catch{}
+  }
+  function scheduleSaveDraft(){
+    if(draftTimer)clearTimeout(draftTimer);
+    draftTimer=setTimeout(()=>{draftTimer=null;saveDraft();},250);
+  }
 
   function showToast(msg,cls=''){
     if(toastTimer){clearTimeout(toastTimer);toastTimer=null;}
@@ -1173,7 +1258,7 @@ if(isBrowser){
       chatSendBtn.innerHTML=ICON_ARROW;
       chatSendBtn.className='chat-go';
       chatSendBtn.setAttribute('aria-label','发送');
-      chatSendBtn.disabled=recState!=='idle';
+      chatSendBtn.disabled=recState==='rec'||recState==='asr';
     }
 
     // 直传统计与按钮态
@@ -1242,10 +1327,12 @@ if(isBrowser){
         hwTxt.textContent='紫灯 · 松开正面键立即开始输入';
       }else{
         hwBar.className='hw-bar typing';
-        hwTxt.textContent='蓝灯 · 正在输入写字板（按住正面键急停）';
+        hwTxt.textContent='蓝灯 · 正在输入写字板（点右侧或按住板子急停）';
       }
+      cancelBtn.textContent=devState==='typing'?'急停':'取消';
     }else{
       dockHw.hidden=true;
+      cancelBtn.textContent='取消';
     }
 
     // 顶栏蓝牙胶囊
@@ -1263,8 +1350,8 @@ if(isBrowser){
     }
   }
 
-  tabChat.onclick=()=>{workMode='chat';updateUI();};
-  tabDir.onclick=()=>{workMode='direct';updateUI();outEl.focus();};
+  tabChat.onclick=()=>{workMode='chat';updateUI();scheduleSaveDraft();};
+  tabDir.onclick=()=>{workMode='direct';updateUI();outEl.focus();scheduleSaveDraft();};
 
   // Web Bluetooth
   async function bleWriteFrame(frame){
@@ -1298,14 +1385,19 @@ if(isBrowser){
       try{
         const d=JSON.parse(line);
         if(typeof d.v==='number')speedMode=d.v;
-        if(d.s==='err'){bleErrMsg=d.m||'蓝牙校验拒绝';showToast(bleErrMsg,'err');}
-        else{
+        if(d.s==='err'){
+          devState='err';devTtl=0;
+          bleErrMsg=d.m||'蓝牙校验拒绝';
+          if(sendQueue)sendQueue.awaitingDone=false;
+          showToast(bleErrMsg,'err');
+        }else{
           bleErrMsg='';
           if(d.s)devState=d.s;
           devMsg=d.m||'';
           devTtl=d.t||0;
           if(d.s==='done'){
-            if(sendQueue&&sendQueue.idx<sendQueue.chunks.length){
+            if(sendQueue&&sendQueue.awaitingDone&&sendQueue.idx<sendQueue.chunks.length){
+              sendQueue.awaitingDone=false;
               sendQueue.idx++;
               if(sendQueue.idx<sendQueue.chunks.length){
                 showToast('第 '+sendQueue.idx+' / '+sendQueue.chunks.length+' 段完成，核对后点下方发送下一段。','ok');
@@ -1314,12 +1406,17 @@ if(isBrowser){
                 sendQueue=null;
                 showToast('全部 '+tot+' 段已发送完成，请逐字核对写字板。','ok');
               }
-            }else{
+              saveDraft();
+            }else if(!sendQueue){
               showToast('写字板输入动作结束，请逐字核对原文。','ok');
             }
+          }else if(d.s==='aborted'){
+            if(sendQueue)sendQueue.awaitingDone=false;
+            showToast('已在字符边界急停，请核对写字板。','err');
+          }else if(d.s==='canceled'){
+            if(sendQueue)sendQueue.awaitingDone=false;
+            showToast('任务已取消，未输出文字。','warn');
           }
-          else if(d.s==='aborted')showToast('已在字符边界急停，请核对写字板。','err');
-          else if(d.s==='canceled')showToast('任务已取消，未输出文字。','warn');
         }
         updateUI();
       }catch{}
@@ -1340,29 +1437,46 @@ if(isBrowser){
     bleManualDrop=false;
   }
 
+  async function attachBleDevice(dev){
+    clearBleListeners();
+    bleDev=dev;
+    bleDev.addEventListener('gattserverdisconnected',onBleDrop);
+    const srv=await bleDev.gatt.connect();
+    const svc=await srv.getPrimaryService(NUS_SVC);
+    bleRx=await svc.getCharacteristic(NUS_RX);
+    bleTx=await svc.getCharacteristic(NUS_TX);
+    bleDec=new TextDecoder();bleBuf='';
+    bleTx.addEventListener('characteristicvaluechanged',handleBleNotify);
+    await bleTx.startNotifications();
+    bleReady=true;devState='idle';
+    updateUI();
+    await new Promise(r=>setTimeout(r,100));
+    await bleWriteFrame(buildMk2(3,null));
+  }
+
   async function connectBle(){
     if(!navigator.bluetooth){
       showToast('请用 Chrome 或 Edge 打开本 HTTPS 页面以使用蓝牙。','err');
       return false;
     }
     if(bleReady&&bleDev&&bleDev.gatt){bleManualDrop=true;bleDev.gatt.disconnect();onBleDrop();return false;}
-    clearBleListeners();bleChunk=100;bleManualDrop=false;
-    bleErrMsg='';bleLabel.textContent='连接中…';
+    clearBleListeners();bleChunk=100;bleManualDrop=false;bleErrMsg='';
+    if(bleDev&&bleDev.gatt){
+      bleLabel.textContent='重连中…';
+      try{
+        await attachBleDevice(bleDev);
+        showToast('已自动重连 MedKey 蓝牙。','ok');
+        return true;
+      }catch{
+        clearBleListeners();
+        bleReady=false;
+      }
+    }
+    bleLabel.textContent='连接中…';
     try{
-      bleDev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS_SVC]}]});
-      bleDev.addEventListener('gattserverdisconnected',onBleDrop);
-      const srv=await bleDev.gatt.connect();
-      const svc=await srv.getPrimaryService(NUS_SVC);
-      bleRx=await svc.getCharacteristic(NUS_RX);
-      bleTx=await svc.getCharacteristic(NUS_TX);
-      bleDec=new TextDecoder();bleBuf='';
-      bleTx.addEventListener('characteristicvaluechanged',handleBleNotify);
-      await bleTx.startNotifications();
-      bleReady=true;devState='idle';
+      const dev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS_SVC]}]});
+      await attachBleDevice(dev);
       showToast('已连接 MedKey 蓝牙，请保持电脑写字板在英文输入法。','ok');
-      updateUI();
-      await new Promise(r=>setTimeout(r,100));
-      await bleWriteFrame(buildMk2(3,null));
       return true;
     }catch(e){
       clearBleListeners();
@@ -1373,7 +1487,7 @@ if(isBrowser){
     }
   }
 
-  async function dispatchChunkToBoard(chunkText){
+  async function dispatchChunkToBoard(chunkText,isQueueChunk=false){
     const pay=new TextEncoder().encode(chunkText);
     if(!bleReady){
       const ok=await connectBle();
@@ -1384,8 +1498,10 @@ if(isBrowser){
     try{
       await bleWriteFrame(buildMk2(1,pay));
       devState='pending';devTtl=30;
+      if(isQueueChunk&&sendQueue)sendQueue.awaitingDone=true;
       return true;
     }catch{
+      if(isQueueChunk&&sendQueue)sendQueue.awaitingDone=false;
       showToast(!bleReady?'蓝牙已断开，请点右上角重连后再发。':'蓝牙发送中断，请确认板子通电后重试。','err');
       return false;
     }finally{submitting=false;updateUI();}
@@ -1393,32 +1509,33 @@ if(isBrowser){
 
   async function sendNextQueueChunk(){
     if(!sendQueue||sendQueue.idx>=sendQueue.chunks.length)return;
-    await dispatchChunkToBoard(sendQueue.chunks[sendQueue.idx]);
+    await dispatchChunkToBoard(sendQueue.chunks[sendQueue.idx],true);
   }
 
   async function sendTextToBoard(rawText){
     const cleaned=cleanPlainText(rawText);
     if(!cleaned){showToast('发送内容为空。','warn');return;}
     if(BAD_CHARS.test(cleaned)){
-      outEl.value=cleaned;workMode='direct';updateUI();
+      outEl.value=cleaned;workMode='direct';updateUI();scheduleSaveDraft();
       showToast('内容含有表情符号或非法控制符，已转入「直传」框，删改后即可发送。','warn');
       return;
     }
     const pay=new TextEncoder().encode(cleaned);
     if(pay.length>4096){
       const chunks=splitForMedKey(cleaned,4000);
-      sendQueue={chunks,idx:0};
-      updateUI();
+      sendQueue={chunks,idx:0,awaitingDone:false};
+      updateUI();saveDraft();
       showToast('超过 4096 B，已自动分为 '+chunks.length+' 段发送，请逐段确认。','warn');
       await sendNextQueueChunk();
       return;
     }
     sendQueue=null;
-    await dispatchChunkToBoard(cleaned);
+    saveDraft();
+    await dispatchChunkToBoard(cleaned,false);
   }
 
   queueNextBtn.onclick=sendNextQueueChunk;
-  queueCancelBtn.onclick=()=>{sendQueue=null;updateUI();showToast('已取消剩余分段队列。','warn');};
+  queueCancelBtn.onclick=()=>{sendQueue=null;updateUI();saveDraft();showToast('已取消剩余分段队列。','warn');};
 
   blePill.onclick=()=>{if(bleReady)openCfg();else connectBle();};
   bleSheetBtn.onclick=async()=>{el('cfgSheet').hidden=true;await connectBle();};
@@ -1588,27 +1705,38 @@ if(isBrowser){
   }
   let chatSessionId=String(Date.now());
 
-  async function streamAssistantTurn(historyForApi,asstMsgObj,reqCfg){
+  async function streamAssistantTurn(historyForApi,asstMsgObj,reqCfg,meta={}){
     aiRunning=true;
     renderChat(true);
     updateUI();
 
-    const reqBody=Object.assign(reqCfg,{
-      messages:[{role:'system',content:surgeryPrompt+'\n\n'+SYSTEM_FORMAT_GUARD},...historyForApi]
-    });
-
+    let curHistory=historyForApi,curReqCfg=reqCfg,curHasFiles=!!meta.hasActiveFiles;
     let acc='',thinkAcc='',thinkStart=0,webNote='';
     const srcMap=new Map();
     const addSrc=(url,title)=>{if(url&&!srcMap.has(url))srcMap.set(url,{url,title:title||url});};
     try{
-      const resp=await fetch(apiCfg.baseUrl.trim(),{
-        method:'POST',
-        signal:aiCtrl.signal,
-        headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiCfg.apiKey.trim()},
-        body:JSON.stringify(reqBody)
-      });
-      if(!resp.ok){
+      let resp=null;
+      for(let attempt=0;attempt<2;attempt++){
+        const reqBody=Object.assign({},curReqCfg,{
+          messages:[{role:'system',content:surgeryPrompt+'\n\n'+SYSTEM_FORMAT_GUARD},...curHistory]
+        });
+        resp=await fetch(apiCfg.baseUrl.trim(),{
+          method:'POST',
+          signal:aiCtrl.signal,
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiCfg.apiKey.trim()},
+          body:JSON.stringify(reqBody)
+        });
+        if(resp.ok)break;
         const errBody=await resp.text();
+        if(attempt===0&&curHasFiles&&(resp.status===400||resp.status===404)&&/file|not.?found|expired/i.test(errBody)){
+          const rebuilt=buildApiHistory(chatMessages.slice(0,-1),{stripFiles:true});
+          curHistory=rebuilt.historyForApi;
+          curReqCfg=resolveApiRequest(apiCfg,rebuilt.hasMultimodal);
+          curHasFiles=false;
+          asstMsgObj.modelUsed=curReqCfg.model;
+          showToast('历史文档云端缓存已过期，已自动按上文文字继续对话。','warn');
+          continue;
+        }
         throw new Error('HTTP '+resp.status+': '+errBody.slice(0,200));
       }
       const reader=resp.body.getReader(),dec=new TextDecoder();
@@ -1729,20 +1857,17 @@ if(isBrowser){
     if(chatMessages[chatMessages.length-1].role!=='assistant')return;
     if(!apiCfg.apiKey.trim()){openCfg();return;}
     chatMessages.pop();
-    const hasMultimodal=chatMessages.some(m=>Array.isArray(m.apiContent));
-    const reqCfg=resolveApiRequest(apiCfg,hasMultimodal);
+    const built=buildApiHistory(chatMessages);
+    const reqCfg=resolveApiRequest(apiCfg,built.hasMultimodal);
     const asstMsgObj={
       role:'assistant',text:'',reasoning:'',thinkSec:'',
       modelUsed:reqCfg.model,effortUsed:apiCfg.effort,
       thinking:false,done:false,isError:false
     };
-    const historyForApi=chatMessages
-      .filter(m=>!m.isError&&m.apiContent)
-      .map(m=>m.role==='assistant'&&m.serverToolCalls?{role:'assistant',content:m.apiContent,server_tool_calls:m.serverToolCalls}:{role:m.role,content:m.apiContent});
     chatMessages.push(asstMsgObj);
     if(aiCtrl)aiCtrl.abort();
     aiCtrl=new AbortController();
-    await streamAssistantTurn(historyForApi,asstMsgObj,reqCfg);
+    await streamAssistantTurn(built.historyForApi,asstMsgObj,reqCfg,{hasActiveFiles:built.hasActiveFiles});
   }
 
   // 发送多轮对话到 DeepSeek
@@ -1776,8 +1901,6 @@ if(isBrowser){
 
     const curAtts=pendingAtts.slice();
     const hasUpload=curAtts.some(a=>a.kind==='upload');
-    const hasImgs=curAtts.some(a=>a.kind==='image');
-    const hasMultimodal=hasImgs||hasUpload||localTexts.length>0||chatMessages.some(m=>Array.isArray(m.apiContent));
 
     if(aiCtrl)aiCtrl.abort();
     aiCtrl=new AbortController();
@@ -1808,9 +1931,14 @@ if(isBrowser){
       text:displayText,
       images:imgUrls,
       docs:docNames,
+      uploadedAt:uploaded.length?Date.now():0,
       apiContent
     };
-    const reqCfg=resolveApiRequest(apiCfg,hasMultimodal);
+    chatInput.value='';autoResizeChat();saveDraft();
+    pendingAtts=[];renderAtts();
+    chatMessages.push(userMsgObj);
+    const built=buildApiHistory(chatMessages);
+    const reqCfg=resolveApiRequest(apiCfg,built.hasMultimodal);
     const asstMsgObj={
       role:'assistant',
       text:'',
@@ -1827,16 +1955,9 @@ if(isBrowser){
     }else{
       showToast('');
     }
-
-    chatInput.value='';autoResizeChat();
-    pendingAtts=[];renderAtts();
-    chatMessages.push(userMsgObj);
-    const historyForApi=chatMessages
-      .filter(m=>!m.isError&&m.apiContent)
-      .map(m=>m.role==='assistant'&&m.serverToolCalls?{role:'assistant',content:m.apiContent,server_tool_calls:m.serverToolCalls}:{role:m.role,content:m.apiContent});
     chatMessages.push(asstMsgObj);
 
-    await streamAssistantTurn(historyForApi,asstMsgObj,reqCfg);
+    await streamAssistantTurn(built.historyForApi,asstMsgObj,reqCfg,{hasActiveFiles:built.hasActiveFiles});
   }
 
   webBtn.onclick=()=>{
@@ -1850,11 +1971,77 @@ if(isBrowser){
   // 长语音直录转写（DeepSeek ASR）
   function stopMicStream(){
     if(recTick){clearInterval(recTick);recTick=null;}
-    if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null;}
+    if(recStream){recStream.getTracks().forEach(t=>{t.onended=null;t.stop();});recStream=null;}
   }
   function fmtTimer(sec){
     const m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');
     return m+':'+s;
+  }
+  function resetRecUi(){
+    recState='idle';recBar.hidden=true;recDot.hidden=false;
+    recDoneBtn.disabled=false;recDoneBtn.textContent='完成转文字';recCancelBtn.textContent='取消';
+  }
+  function appendAsrText(piece){
+    const cleanPiece=String(piece||'').trim();
+    if(!cleanPiece)return false;
+    const cur=chatInput.value.trim();
+    chatInput.value=cur?(cur+(cur.endsWith('\n')?'':'\n')+cleanPiece):cleanPiece;
+    autoResizeChat();
+    saveDraft();
+    return true;
+  }
+  async function runAsrBlobs(blobs){
+    recState='asr';
+    recDot.hidden=true;
+    recDoneBtn.disabled=true;
+    recDoneBtn.textContent='转写中…';
+    recCancelBtn.textContent='取消';
+    updateUI();
+    asrCtrl=new AbortController();
+    let gotAny=false;
+    for(let i=0;i<blobs.length;i++){
+      recTxt.textContent=blobs.length>1?('正在转写语音（'+(i+1)+'/'+blobs.length+'）…'):'正在转写语音…';
+      try{
+        const fd=new FormData();
+        fd.append('file',blobs[i].blob,blobs[i].name);
+        const resp=await fetch(resolveAsrEndpoint(apiCfg.baseUrl),{
+          method:'POST',
+          signal:asrCtrl.signal,
+          headers:{'Authorization':'Bearer '+apiCfg.apiKey.trim()},
+          body:fd
+        });
+        if(!resp.ok){
+          const errTxt=await resp.text();
+          throw new Error('语音转写失败 (HTTP '+resp.status+'): '+errTxt.slice(0,160));
+        }
+        const j=await resp.json();
+        if(j&&j.text&&appendAsrText(j.text))gotAny=true;
+      }catch(e){
+        asrCtrl=null;
+        if(e&&e.name==='AbortError'){
+          pendingAsrBlobs=null;resetRecUi();updateUI();
+          showToast(gotAny?'已取消剩余语音转写，前段文字已保留。':'已取消语音转写。','warn');
+          return;
+        }
+        pendingAsrBlobs=blobs.slice(i);
+        recState='asr_err';
+        recBar.hidden=false;recDot.hidden=true;
+        recTxt.textContent='第 '+(i+1)+'/'+blobs.length+' 段失败（前文已保留）';
+        recDoneBtn.textContent='重试剩余 '+pendingAsrBlobs.length+' 段';
+        recDoneBtn.disabled=false;
+        recCancelBtn.textContent='放弃剩余';
+        updateUI();
+        showToast(e.message||'语音转写失败，可点重试继续剩余段落。','err');
+        return;
+      }
+    }
+    asrCtrl=null;pendingAsrBlobs=null;resetRecUi();updateUI();
+    if(chatInput.value.trim()){
+      chatInput.focus();
+      showToast(recInterrupted?'录音被系统中断，已自动转写已录部分。':'语音已转写，请核对后发送。',recInterrupted?'warn':'ok');
+    }else{
+      showToast('未识别出语音文字。','warn');
+    }
   }
   async function transcribeRecordedBlob(rawBlob){
     recState='asr';
@@ -1862,7 +2049,6 @@ if(isBrowser){
     recDoneBtn.disabled=true;
     recTxt.textContent='正在处理音频…';
     updateUI();
-    asrCtrl=new AbortController();
     try{
       let blobs=[];
       let decoded=false;
@@ -1887,40 +2073,28 @@ if(isBrowser){
         }
       }
       if(!blobs.length)throw new Error('未检测到有效录音内容。');
-      const parts=[];
-      for(let i=0;i<blobs.length;i++){
-        recTxt.textContent=blobs.length>1?('正在转写语音（'+(i+1)+'/'+blobs.length+'）…'):'正在转写语音…';
-        const fd=new FormData();
-        fd.append('file',blobs[i].blob,blobs[i].name);
-        const resp=await fetch(resolveAsrEndpoint(apiCfg.baseUrl),{
-          method:'POST',
-          signal:asrCtrl.signal,
-          headers:{'Authorization':'Bearer '+apiCfg.apiKey.trim()},
-          body:fd
-        });
-        if(!resp.ok){
-          const errTxt=await resp.text();
-          throw new Error('语音转写失败 (HTTP '+resp.status+'): '+errTxt.slice(0,160));
-        }
-        const j=await resp.json();
-        if(j&&j.text&&j.text.trim())parts.push(j.text.trim());
-      }
-      const txt=parts.join(' ').trim();
-      if(txt){
-        const cur=chatInput.value.trim();
-        chatInput.value=cur?(cur+(cur.endsWith('\n')?'':'\n')+txt):txt;
-        autoResizeChat();
-        chatInput.focus();
-        showToast('语音已转写，请核对后发送。','ok');
-      }else{
-        showToast('未识别出语音文字。','warn');
-      }
+      await runAsrBlobs(blobs);
     }catch(e){
-      if(e&&e.name==='AbortError')showToast('已取消语音转写。','warn');
-      else showToast(e.message||'语音转写失败','err');
-    }finally{
-      asrCtrl=null;recState='idle';recBar.hidden=true;recDot.hidden=false;recDoneBtn.disabled=false;
-      updateUI();
+      pendingAsrBlobs=null;resetRecUi();updateUI();
+      showToast(e.message||'语音处理失败','err');
+    }
+  }
+  function finishRecording(interrupted=false){
+    if(recState!=='rec'||!recMedia)return;
+    recInterrupted=!!interrupted;
+    const mr=recMedia;
+    mr.onstop=()=>{
+      stopMicStream();
+      const blob=new Blob(recParts,{type:mr.mimeType||'audio/webm'});
+      recParts=[];recMedia=null;
+      if(blob.size>0)transcribeRecordedBlob(blob);
+      else{pendingAsrBlobs=null;resetRecUi();updateUI();showToast('未录到有效声音。','warn');}
+    };
+    try{
+      if(mr.state!=='inactive')mr.stop();
+      else mr.onstop();
+    }catch{
+      stopMicStream();recParts=[];recMedia=null;resetRecUi();updateUI();
     }
   }
 
@@ -1944,40 +2118,37 @@ if(isBrowser){
     }
     const cands=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'];
     const mime=cands.find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
-    recParts=[];recSec=0;recState='rec';
-    recDot.hidden=false;recDoneBtn.disabled=false;
+    recParts=[];recSec=0;recState='rec';recInterrupted=false;pendingAsrBlobs=null;
+    recDot.hidden=false;recDoneBtn.disabled=false;recDoneBtn.textContent='完成转文字';recCancelBtn.textContent='取消';
     recTxt.textContent='录音中 00:00';
     recBar.hidden=false;
     updateUI();
+    recStream.getAudioTracks().forEach(t=>{t.onended=()=>{if(recState==='rec')finishRecording(true);};});
     recMedia=mime?new MediaRecorder(recStream,{mimeType:mime}):new MediaRecorder(recStream);
     recMedia.ondataavailable=e=>{if(e.data&&e.data.size>0)recParts.push(e.data);};
+    recMedia.onerror=()=>{if(recState==='rec')finishRecording(true);};
     recMedia.start(500);
     recTick=setInterval(()=>{
       recSec++;
       recTxt.textContent='录音中 '+fmtTimer(recSec);
-      if(recSec>=300)recDoneBtn.click();
+      if(recSec>=300)finishRecording(false);
     },1000);
   };
 
   recDoneBtn.onclick=()=>{
-    if(recState!=='rec'||!recMedia)return;
-    const mr=recMedia;
-    mr.onstop=()=>{
-      stopMicStream();
-      const blob=new Blob(recParts,{type:mr.mimeType||'audio/webm'});
-      recParts=[];recMedia=null;
-      transcribeRecordedBlob(blob);
-    };
-    mr.stop();
+    if(recState==='rec')finishRecording(false);
+    else if(recState==='asr_err'&&pendingAsrBlobs)runAsrBlobs(pendingAsrBlobs);
   };
 
   recCancelBtn.onclick=()=>{
     if(recState==='rec'&&recMedia){
       recMedia.onstop=()=>{stopMicStream();recParts=[];recMedia=null;};
       try{recMedia.stop();}catch{stopMicStream();}
-      recState='idle';recBar.hidden=true;updateUI();
+      pendingAsrBlobs=null;resetRecUi();updateUI();
     }else if(recState==='asr'&&asrCtrl){
       asrCtrl.abort();
+    }else if(recState==='asr_err'){
+      pendingAsrBlobs=null;resetRecUi();updateUI();
     }
   };
 
@@ -2014,7 +2185,7 @@ if(isBrowser){
   imgIn.onchange=e=>addSelectedFiles(e.target.files);
   docIn.onchange=e=>addSelectedFiles(e.target.files);
 
-  chatInput.addEventListener('input',()=>{phiBanner.hidden=true;autoResizeChat();});
+  chatInput.addEventListener('input',()=>{phiBanner.hidden=true;autoResizeChat();scheduleSaveDraft();});
   chatInput.addEventListener('paste',e=>{
     const items=e.clipboardData&&e.clipboardData.items;
     if(!items)return;
@@ -2037,7 +2208,7 @@ if(isBrowser){
   };
 
   // 直传编辑器事件
-  clearBtn.onclick=()=>{outEl.value='';bleErrMsg='';showToast('');updateUI();outEl.focus();};
+  clearBtn.onclick=()=>{outEl.value='';bleErrMsg='';showToast('');updateUI();saveDraft();outEl.focus();};
   copyBtn.onclick=async()=>{
     if(!outEl.value)return;
     try{await navigator.clipboard.writeText(outEl.value);showToast('已复制到手机剪贴板。','ok');}catch{}
@@ -2047,8 +2218,8 @@ if(isBrowser){
     symBar.hidden=!symBar.hidden;
     symToggle.className='chip-btn'+(symBar.hidden?'':' on');
   };
-  document.querySelectorAll('#symBar .sym').forEach(b=>b.addEventListener('click',()=>insertAtDirectCursor(b.textContent)));
-  outEl.oninput=()=>{bleErrMsg='';updateUI();};
+  document.querySelectorAll('#symBar .sym').forEach(b=>b.addEventListener('click',()=>{insertAtDirectCursor(b.textContent);scheduleSaveDraft();}));
+  outEl.oninput=()=>{bleErrMsg='';updateUI();scheduleSaveDraft();};
 
   // 历史抽屉
   function renderHistSheet(){
@@ -2129,12 +2300,49 @@ if(isBrowser){
     showToast('设置已保存（仅存本机浏览器）。','ok');
   };
 
+  try{
+    const rawDraft=localStorage.getItem(KEY_DRAFT);
+    if(rawDraft){
+      const d=JSON.parse(rawDraft);
+      if(d&&typeof d==='object'&&(!d.savedAt||(Date.now()-d.savedAt)<24*3600*1000)){
+        let restored=false;
+        if(typeof d.chatText==='string'&&d.chatText){chatInput.value=d.chatText;autoResizeChat();restored=true;}
+        if(typeof d.directText==='string'&&d.directText){outEl.value=d.directText;restored=true;}
+        if(d.workMode==='direct'||d.workMode==='chat')workMode=d.workMode;
+        if(d.queue&&Array.isArray(d.queue.chunks)&&d.queue.chunks.length){
+          const qIdx=Math.max(0,Math.min(d.queue.chunks.length-1,Number(d.queue.idx)||0));
+          sendQueue={chunks:d.queue.chunks,idx:qIdx,awaitingDone:false};
+          restored=true;
+        }
+        if(restored)setTimeout(()=>showToast('已恢复上次未发送的草稿。','ok'),120);
+      }else{
+        localStorage.removeItem(KEY_DRAFT);
+      }
+    }
+  }catch{}
+
+  updReloadBtn.onclick=()=>{saveDraft();location.reload();};
+
   updateGreeting();
   renderChat();
   updateUI();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateGreeting();});
+  let swReg=null,lastSwChk=Date.now();
+  const hadSwCtrl='serviceWorker'in navigator&&!!navigator.serviceWorker.controller;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      saveDraft();
+    }else{
+      updateGreeting();
+      if(swReg&&Date.now()-lastSwChk>300000){
+        lastSwChk=Date.now();
+        swReg.update().catch(()=>{});
+      }
+    }
+  });
+  window.addEventListener('pagehide',saveDraft);
   if('serviceWorker' in navigator && location.protocol!=='file:'){
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSwCtrl)updBar.hidden=false;});
+    navigator.serviceWorker.register('./sw.js').then(reg=>{swReg=reg;}).catch(()=>{});
   }
 }
 </script>

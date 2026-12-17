@@ -1,9 +1,17 @@
-const CACHE = 'medkey-web-v10';
+const CACHE = 'medkey-web-v11';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((c) => Promise.all(
+        ASSETS.map((u) =>
+          fetch(new Request(u, { cache: 'no-cache' }))
+            .then((r) => (r && r.ok ? c.put(u, r) : null))
+            .catch(() => null)
+        )
+      ))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -21,8 +29,11 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isNav = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json');
+  const netReq = isNav ? new Request(req, { cache: 'no-cache' }) : req;
+
   e.respondWith(
-    fetch(req)
+    fetch(netReq)
       .then((resp) => {
         if (resp && resp.ok) {
           const copy = resp.clone();
